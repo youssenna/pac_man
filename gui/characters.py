@@ -97,7 +97,6 @@ class Player(Character):
         
     def move(self, events: List[pg.Event]):
         keys = pg.key.get_pressed()
-        print(self.direction)
         if any([keys[pg.K_DOWN], keys[pg.K_s]]) and not self.cell.buttom_wall():
             self.direction = 'down'
             self.move_down()

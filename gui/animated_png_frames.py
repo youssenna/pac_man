@@ -1,5 +1,6 @@
 from typing import Tuple
 import glob
+from pathlib import Path
 
 import pygame as pg
         
@@ -69,3 +70,56 @@ class DrawImgsFrames:
     def update_and_draw_frame_at_pos(self, x: int, y: int):
         self._update_frame()
         self.screen.blit(self.frames[self.current_frame], (x, y))
+
+
+
+
+class DrawCharachter:
+    def __init__(self, folder: str, animation_speed: int):
+        self.animation_speed = animation_speed
+        self.up_frames = self._load_frames(folder + '/up')
+        self.down_frames = self._load_frames(folder + '/down')
+        self.left_frames = self._load_frames(folder + '/left')
+        self.right_frames = self._load_frames(folder + '/right')
+        self.frames_len = 1
+        self.current_frame = 0
+        self.anim_last_update = pg.time.get_ticks()
+
+    def _load_frames(self, folder_name: str):
+        return [
+            pg.image.load(img).convert_alpha()
+            for img in sorted(glob.glob(folder_name + '/*.png'))
+        ]
+           
+    def _update_frame(self):
+        now = pg.time.get_ticks()
+        if now - self.anim_last_update > self.animation_speed:
+            self.current_frame = (self.current_frame + 1) % self.frames_len
+            self.anim_last_update = pg.time.get_ticks()
+    
+    def update_and_draw_frame(self, screen: pg.Surface,
+                              expected_image_size: Tuple[int, int],
+                              position: Tuple[int, int],
+                              direction: str, padding: Tuple[int, int]):
+        x, y =  expected_image_size
+        x_padd, y_padd = padding
+        image_size = (x - x_padd * 2, y - y_padd * 2)
+        x_pos, y_pos = position
+         
+        if direction == 'W':
+            self.current_img = pg.transform.scale(self.left_frames[self.current_frame], image_size)
+            self.frames_len = len(self.left_frames)
+        elif direction == 'S':
+            self.current_img = pg.transform.scale(self.down_frames[self.current_frame], image_size)
+            self.frames_len = len(self.down_frames)
+        
+        elif direction == 'N':
+            self.current_img = pg.transform.scale(self.up_frames[self.current_frame], image_size)
+            self.frames_len = len(self.up_frames)
+        
+        elif direction == 'E':
+            self.current_img = pg.transform.scale(self.right_frames[self.current_frame], image_size)
+            self.frames_len = len(self.right_frames)
+        self._update_frame()
+        screen.blit(self.current_img, (x_pos + x_padd, y_pos + y_padd))
+        # self.frame_rect = self.current_img.get_rect(topleft=(self.x, self.y))

@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import List, Tuple, Self, Dict
 
-from .animated_png_frames import DrawImgsFrames
+from .animated_png_frames import DrawImgsFrames, DrawCharachter
 from .customed_maze import OptimazedMaze, Cell
 from .characters import Player, Ghost, Pallet
 from .game_info import GameInfo
@@ -30,7 +30,8 @@ class ButtonAction(ABC):
 
        
 class Game:
-    def __init__(self, screen: pg.Surface, engine: GameEngine):
+    def __init__(self, screen: pg.Surface, engine: GameEngine,
+                 player: DrawCharachter, ghosts: List[DrawCharachter]):
         self._screen = screen
         self._engine = engine
         self.maze_screen_x = 64
@@ -59,6 +60,8 @@ class Game:
         self.menu_rect = self._get_rect(0, 0, 0, 0)
         
         self.create_new_maze = True
+        self.palyer = player
+        self.ghosts = ghosts
         
     def _get_rect(self, x, y, w, h) -> pg.Rect:
         return pg.Rect(x, y, w, h)
@@ -100,37 +103,27 @@ class Game:
         self.menu_background_w = 0
         self.menu_background_h = 0
         
-    @staticmethod
-    def _get_maze_from_mazegenerator(width: int, height: int, seed: int) -> List[List[int]]:
-        maze_obj = MazeGenerator((width, height), seed=seed)
-        return maze_obj.maze
-        
-    def get_optomized_maze(self, width: int, height: int, seed: int,
-                           cell_volume_w: float, cell_volume_h: float,
+    def get_optomized_maze(self, cell_volume_w: float, cell_volume_h: float,
                            x_dep: int, y_dep: int) -> List[List[Cell]]:
-        maze = self._get_maze_from_mazegenerator(width, height, seed)
+        maze = self._engine.level.maze.maze
         maze_obj: OptimazedMaze = OptimazedMaze(maze, cell_volume_w,
                                                 cell_volume_h, x_dep, y_dep)
         return maze_obj.maze
 
     def render_maze(self):
+        self.width = self._engine.level_config.width
+        self.height = self._engine.level_config.height
+        # self.width = 30
+        # self.height = 20
+        self.cell_volume_w = (self.maze_screen_w - 80) / self.width
+        self.cell_volume_h = (self.maze_screen_h - 60) / self.height
         if self.create_new_maze:
-            width = self._engine.level_config.width
-            height = self._engine.level_config.height
-            seed = self._engine.level_config.seed
-            # print(width, height)
-            cell_volume_w = (self.maze_screen_w - 80) / width
-            cell_volume_h = (self.maze_screen_h - 60) / height
-            # print(cell_volume_w, cell_volume_h)
-            self.maze: List[List[Cell]] = self.get_optomized_maze(width,
-                                                                  height,
-                                                                  seed,
-                                                                  cell_volume_w,
-                                                                  cell_volume_h,
+            self.maze: List[List[Cell]] = self.get_optomized_maze(self.cell_volume_w,
+                                                                  self.cell_volume_h,
                                                                   x_dep=40,
                                                                   y_dep=30)
+            
             self.create_new_maze= False
-        # print((self.maze_screen_w ))
         walls_out_color = (0, 200, 255, 60)
         closed_cell_color = (20, 40, 160)
         for raw in self.maze:
@@ -139,14 +132,6 @@ class Game:
                 # cell.cell_volume_h = cell_volume_h
                 if (cell.top_wall() and cell.buttom_wall() and cell.right_wall() and cell.left_wall()):
                     pg.draw.rect(self.maze_screen, closed_cell_color, pg.Rect(cell.x_pos, cell.y_pos, cell.cell_volume_w, cell.cell_volume_h))
-                if not cell.top_wall() and not cell.left_wall():
-                    s, _ = cell.top_wall_pos
-                    
-                    pg.draw.circle(self.maze_screen, walls_out_color, s, 5)
-                if not cell.buttom_wall() and not cell.left_wall():
-                    _, e = cell.top_wall_pos
-                    
-                    pg.draw.circle(self.maze_screen, walls_out_color, e, 5)
                 if cell.top_wall():
                     s, e = cell.top_wall_pos
                     s_x, s_y  = s
@@ -163,7 +148,7 @@ class Game:
                     s, e = cell.right_wall_pos
                     s_x, s_y  = s
                     e_x, e_y = e
-                    pg.draw.line(self.maze_screen, walls_out_color, (s_x, s_y), (e_x, e_y), 4)
+                    pg.draw.line(self.maze_screen, walls_out_color, (s_x, s_y), (e_x, e_y), 5)
                 if cell.left_wall():
                     s, e = cell.left_wall_pos
                     s_x, s_y  = s
@@ -172,6 +157,38 @@ class Game:
         
         
         
+    def draw_charachters(self):
+        player_x = self._engine.get_visual_position()[0] * self.cell_volume_w + 40
+        player_y = self._engine.get_visual_position()[1] * self.cell_volume_h + 30
+        direction = self._engine.level.player.direction
+        x_padding = self.cell_volume_w // 8
+        y_padding = self.cell_volume_h // 8
+        self.palyer.update_and_draw_frame(self.maze_screen,
+                                          (self.cell_volume_w, self.cell_volume_h),
+                                          (player_x, player_y), direction,
+                                          (x_padding, y_padding))
+        for ghost, draw_obj in zip(self._engine.level.ghosts, self.ghosts):
+            ghost_x = self._engine.get_ghost_visual_position(ghost)[0] * self.cell_volume_w + 40
+            ghost_y = self._engine.get_ghost_visual_position(ghost)[1] * self.cell_volume_h + 30
+            draw_obj.update_and_draw_frame(self.maze_screen,
+                                          (self.cell_volume_w, self.cell_volume_h),
+                                          (ghost_x, ghost_y), ghost.direction,
+                                          (x_padding, y_padding))
+        # player = Player(self.maze_screen,)
+        
+    def input(self):
+        direction = 'non'
+        keys = pg.key.get_pressed()
+        if any([keys[pg.K_DOWN], keys[pg.K_s]]):
+            direction = 'S'
+        elif any([keys[pg.K_UP], keys[pg.K_w]]):
+            direction = 'N'
+        elif any([keys[pg.K_RIGHT], keys[pg.K_d]]):
+            direction = 'E'
+        elif any([keys[pg.K_LEFT], keys[pg.K_a]]):
+            direction = 'W'
+        return direction
+
     def blit_screens(self, screen: pg.Surface, dt: float):
         self.maze_screen.fill('red')
         self.menu_screen.fill('red')
@@ -180,6 +197,10 @@ class Game:
         self.draw_maze_background()
         self.draw_menu_background()
         self.render_maze()
+        self.draw_charachters()
+        self._engine.handle_input(self.input())
+        self._engine.update(dt)
+        print(self._engine.level.player.x, self._engine.player.y)
         screen.blit(self.maze_screen, self.maze_screen_pos)
         screen.blit(self.menu_screen, self.menu_screen_pos)
 
@@ -190,9 +211,19 @@ class StartGame(ButtonAction):
     
     def __init__(self, screen, background, engine: GameEngine):
         super().__init__(screen, background)
-        self._game_screens = Game(self.screen, engine)
+        self.player = DrawCharachter('assets/pacman_sprites/pacman', 100)
+        
+        self.ghosts = self._load_ghosts()
+        self._game_screens = Game(self.screen, engine, self.player, self.ghosts)
         self.generate_new_maze = False
 
+    def _load_ghosts(self):
+        return [
+            DrawCharachter('assets/pacman_sprites/ghosts/green', 100),
+            DrawCharachter('assets/pacman_sprites/ghosts/orange', 100),
+            DrawCharachter('assets/pacman_sprites/ghosts/pink', 100),
+            DrawCharachter('assets/pacman_sprites/ghosts/red', 100)
+        ]
     
     def run(self, events: List[pg.Event], dt: float):
         self.screen.fill((2, 1, 36))
