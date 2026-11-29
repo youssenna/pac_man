@@ -15,7 +15,7 @@ class GameEngine:
         self.reset_player_position()
         self.level = Level(config, level_index, self.player)
         self.state = "playing"
-        self.move_interval = 0.15
+        self.move_interval = 0.2
         self.move_elapsed = 0.0
         self.ghost_move_interval = 0.5
         self.ghost_move_elapsed = 0.0

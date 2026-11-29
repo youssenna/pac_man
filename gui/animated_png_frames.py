@@ -123,3 +123,37 @@ class DrawCharachter:
         self._update_frame()
         screen.blit(self.current_img, (x_pos + x_padd, y_pos + y_padd))
         # self.frame_rect = self.current_img.get_rect(topleft=(self.x, self.y))
+        
+        
+class DrawObject:
+    '''this will draw object that's not have up, down, left and right position'''
+    def __init__(self, folder: str, animation_speed: int):
+        self.animation_speed = animation_speed
+        self.frames = self._load_frames(folder)
+        self.current_frame = 0
+        self.anim_last_update = pg.time.get_ticks()
+
+    def _load_frames(self, folder_name: str):
+        return [
+            pg.image.load(img).convert_alpha()
+            for img in sorted(glob.glob(folder_name + '/*.png'))
+        ]
+           
+    def _update_frame(self):
+        now = pg.time.get_ticks()
+        if now - self.anim_last_update > self.animation_speed:
+            self.current_frame = (self.current_frame + 1) % len(self.frames)
+            self.anim_last_update = pg.time.get_ticks()
+    
+    def update_and_draw_frame(self, screen: pg.Surface,
+                              expected_image_size: Tuple[int, int],
+                              position: Tuple[int, int],
+                              padding: Tuple[int, int]):
+        x, y =  expected_image_size
+        x_padd, y_padd = padding
+        image_size = (x - x_padd * 2, y - y_padd * 2)
+        x_pos, y_pos = position
+         
+        self.current_img = pg.transform.scale(self.frames[self.current_frame], image_size)
+        self._update_frame()
+        screen.blit(self.current_img, (x_pos + x_padd, y_pos + y_padd))
