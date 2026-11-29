@@ -32,7 +32,7 @@ class ButtonAction(ABC):
 class Game:
     def __init__(self, screen: pg.Surface, engine: GameEngine,
                  player: DrawCharachter, ghosts: List[DrawCharachter],
-                 pacgums: DrawObject):
+                 pacgums: DrawObject, super_pacgums: DrawObject):
         self._screen = screen
         self._engine = engine
         self.maze_screen_x = 64
@@ -64,6 +64,7 @@ class Game:
         self.palyer = player
         self.ghosts = ghosts
         self.pacgums = pacgums
+        self.super_pacgums = super_pacgums
         
     def _get_rect(self, x, y, w, h) -> pg.Rect:
         return pg.Rect(x, y, w, h)
@@ -112,16 +113,28 @@ class Game:
                                                 cell_volume_h, x_dep, y_dep)
         return maze_obj.maze
 
+    
+    
+
+    def draw_super_pacgums(self):
+        for (x, y) in self._engine.level.super_pacgums:
+            image_size = self.cell_volume_w, self.cell_volume_h
+            x_pos = x * self.cell_volume_w + 40
+            y_pos = y * self.cell_volume_h + 30
+            x_padding = self.cell_volume_w // 8
+            y_padding = self.cell_volume_h // 8
+            self.super_pacgums.update_and_draw_frame(self.maze_screen, image_size,
+                                            (x_pos, y_pos), (x_padding, y_padding))
+
     def draw_pacgums(self):
         for (x, y) in self._engine.level.pacgums:
             image_size = self.cell_volume_w, self.cell_volume_h
             x_pos = x * self.cell_volume_w + 40
             y_pos = y * self.cell_volume_h + 30
-            x_padding = self.cell_volume_w // 80
-            y_padding = self.cell_volume_h // 80
-            if (x, y) in self._engine.level.pacgums:
-                self.pacgums.update_and_draw_frame(self.maze_screen, image_size,
-                                                (x_pos, y_pos), (x_padding, y_padding))
+            x_padding = self.cell_volume_w // 8
+            y_padding = self.cell_volume_h // 8
+            self.pacgums.update_and_draw_frame(self.maze_screen, image_size,
+                                            (x_pos, y_pos), (x_padding, y_padding))
         
     def render_maze(self):
         self.width = self._engine.level_config.width
@@ -139,8 +152,8 @@ class Game:
             self.create_new_maze= False
         walls_out_color = (0, 200, 255, 60)
         closed_cell_color = (20, 40, 160)
-        for y_index, raw in enumerate(self.maze):
-            for x_index, cell in enumerate(raw):
+        for raw in self.maze:
+            for cell in raw:
                 # self.draw_pacgums(y_index, x_index)
                 # print(x_index, y_index)
                 # cell.cell_volume_w = cell_volume_w
@@ -213,6 +226,7 @@ class Game:
         self.draw_menu_background()
         self.render_maze()
         self.draw_pacgums()
+        self.draw_super_pacgums()
         self.draw_charachters()
         self._engine.handle_input(self.input())
         self._engine.update(dt)
@@ -229,10 +243,11 @@ class StartGame(ButtonAction):
     def __init__(self, screen, background, engine: GameEngine):
         super().__init__(screen, background)
         self.player = DrawCharachter('assets/pacman_sprites/pacman', 100)
-        self.pacgums = DrawObject('assets/pacman_sprites/pellets/normal_pallet', 200)
+        self.pacgums = DrawObject('assets/pacman_sprites/pellets/normal_pallet', 250)
+        self.super_pacgums = DrawObject('assets/pacman_sprites/pellets/super_pallet', 250)
         
         self.ghosts = self._load_ghosts()
-        self._game_screens = Game(self.screen, engine, self.player, self.ghosts, self.pacgums)
+        self._game_screens = Game(self.screen, engine, self.player, self.ghosts, self.pacgums, self.super_pacgums)
         self.generate_new_maze = False
 
     def _load_ghosts(self):
