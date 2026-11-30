@@ -1,5 +1,4 @@
-from typing import Dict, List, Self
-
+from typing import Dict, List
 
 import pygame as pg
 
@@ -48,7 +47,9 @@ class GameMenu:
             # self._tools['gif_background'].render(self._screen, (0, 0))
             self._create_buttons(events)
         elif isinstance(self.action, StartGame):
-            self.action.run(events, dt)
+            print(self.actions)
+            print('*'*30)
+            self.action.run(events, dt, self._tools, self.action)
         else:
             self.action.run(events)
 

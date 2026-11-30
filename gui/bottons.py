@@ -66,6 +66,11 @@ class Game:
         self.pacgums = pacgums
         self.super_pacgums = super_pacgums
         
+        self._font1 = pg.font.SysFont(None, 30)
+        self.pause_message = 'PAUSE'
+        self.back_to_menu: bool = False
+        
+        
     def _get_rect(self, x, y, w, h) -> pg.Rect:
         return pg.Rect(x, y, w, h)
     
@@ -215,9 +220,77 @@ class Game:
             direction = 'E'
         elif any([keys[pg.K_LEFT], keys[pg.K_a]]):
             direction = 'W'
+        if keys[pg.K_p]:
+            if self.pause_message == 'PAUSE':
+                self.pause_message = 'RESUME'
+            else:
+                self.pause_message = 'PAUSE'
+            self._engine.toggle_pause()
         return direction
 
-    def blit_screens(self, screen: pg.Surface, dt: float):
+    def pause_menu(self, events: pg.Event, dt: float, tools: Dict[str, DrawImgsFrames], actions: Dict[str, ButtonAction]):
+        botton_color = (201, 0, 154)
+        botton_border_color = (170, 83, 0)
+        pause_rect = pg.Rect(40, 230, self.menu_screen_w * 70 / 100 , 100)
+        menu_rect = pg.Rect(40, 370, (self.menu_screen_w * 70) / 100 , 100)
+        pg.draw.rect(self.menu_screen, botton_color, pause_rect, 0, 40)
+        pg.draw.rect(self.menu_screen, botton_border_color, pause_rect, 5, 40)
+        pg.draw.rect(self.menu_screen, botton_color, menu_rect, 0, 40)
+        pg.draw.rect(self.menu_screen, botton_border_color, menu_rect, 5, 40)
+        for event in events:
+            if event.type == pg.MOUSEBUTTONDOWN:
+                mouse_x, mouse_y = event.pos
+                # i need to find mouse position because the bottons is
+                # not inside main surface.
+                relative_mouse_pos = (
+                    mouse_x - self.menu_screen_x,
+                    mouse_y - self.menu_screen_y
+                )
+                if pause_rect.collidepoint(relative_mouse_pos):
+                    if self.pause_message == 'PAUSE':
+                        self.pause_message = 'RESUME'
+                    else:
+                        self.pause_message = 'PAUSE'
+                    self._engine.toggle_pause()
+                if menu_rect.collidepoint(relative_mouse_pos):
+                    from .game_menu import GameMenu
+                    game_menu = GameMenu(self._screen, tools, actions)
+                    game_menu.button_clicked = False
+                    game_menu.create_menu_screen(events, dt)
+        
+        pause_text = self._font1.render(self.pause_message, True, "red")
+        menu_text = self._font1.render('MENU', True, 'red')
+        pause_text_rect = pause_text.get_rect(center=pause_rect.center)
+        menu_text_rect = menu_text.get_rect(center=menu_rect.center)
+        
+        self.menu_screen.blit(pause_text, pause_text_rect)
+        self.menu_screen.blit(menu_text, menu_text_rect)
+        
+        
+    def game_HUD(self, events: pg.Event,dt: float, tools: Dict[str, DrawImgsFrames], actions: Dict[str, ButtonAction]):
+        score = self._engine.player.score
+        lives = self._engine.player.lives
+        level = self._engine.level_index + 1
+        
+        time = int(self._engine.level.timer.level_max_time - self._engine.level.timer.passed)
+        score_text = self._font1.render(f'Current Score: +{score}', True, 'white')
+        lives_text = self._font1.render(f'Remaining lives: {lives}', True, 'white')
+        level_text = self._font1.render(f'Current level: {level}', True, 'white')
+        time_text = self._font1.render(f'Remaining time: {time}', False, 'white')
+        
+        self.menu_screen.blit(score_text, (40, 50))
+        self.menu_screen.blit(lives_text, (40, 90))
+        self.menu_screen.blit(level_text, (40, 130))
+        self.menu_screen.blit(time_text, (40, 170))
+        
+        self.pause_menu(events, dt, tools, actions)
+    # def pause_boutton(self):
+    #     if pg
+
+    def blit_screens(self, screen: pg.Surface, dt: float, events: pg.Event, tools: Dict[str, DrawImgsFrames], actions: Dict[str, ButtonAction]):
+        if self._engine.state == 'level_complete':
+            self._engine.next_level()
+            self.create_new_maze = True
         self.maze_screen.fill('red')
         self.menu_screen.fill('red')
         self.update_maze_background(dt)
@@ -228,6 +301,8 @@ class Game:
         self.draw_pacgums()
         self.draw_super_pacgums()
         self.draw_charachters()
+        self.game_HUD(events, dt, tools, actions)
+        # self.pause_boutton()
         self._engine.handle_input(self.input())
         self._engine.update(dt)
         
@@ -258,9 +333,11 @@ class StartGame(ButtonAction):
             DrawCharachter('assets/pacman_sprites/ghosts/red', 100)
         ]
     
-    def run(self, events: List[pg.Event], dt: float):
+    def run(self, events: List[pg.Event], dt: float, tools: Dict[str, DrawImgsFrames], actions: Dict[str, ButtonAction]):
         self.screen.fill((2, 1, 36))
-        self._game_screens.blit_screens(self.screen, dt)
+        print('#'*30)
+        print(actions)
+        self._game_screens.blit_screens(self.screen, dt, events, tools, actions)
     
 class Heighscores(ButtonAction):
     def show_heighscores(self, events: List[pg.Event]):
