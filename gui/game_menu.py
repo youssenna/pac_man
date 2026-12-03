@@ -4,6 +4,7 @@ import pygame as pg
 
 from .animated_png_frames import DrawImgsFrames
 from .bottons import ButtonAction, StartGame
+from backend import GameEngine, LoadConfig
 
 
 class GameMenu:
@@ -49,6 +50,8 @@ class GameMenu:
         elif isinstance(self.action, StartGame):
             print(self.actions)
             print('*'*30)
+            config = LoadConfig().load_config('config.json')
+            self.action.engine = GameEngine(config)
             self.action.run(events, dt, self._tools, self.action)
             if self.action.back_to_menu == True:
                 self.button_clicked = False

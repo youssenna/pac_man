@@ -70,6 +70,10 @@ class Game:
         self.pause_message = 'PAUSE'
         self.back_to_menu: bool = False
         
+        self.transparansy_screen = pg.Surface((self.maze_screen.get_size()), pg.SRCALPHA)
+        self.transparansy_screen.fill((0, 0, 0, 50))
+        self.display_transparansy_screen = False
+        
         
     def _get_rect(self, x, y, w, h) -> pg.Rect:
         return pg.Rect(x, y, w, h)
@@ -209,23 +213,28 @@ class Game:
                                           (x_padding, y_padding))
         # player = Player(self.maze_screen,)
         
-    def input(self):
+    def input(self, events: List[pg.Event]):
         direction = 'non'
-        keys = pg.key.get_pressed()
-        if any([keys[pg.K_DOWN], keys[pg.K_s]]):
-            direction = 'S'
-        elif any([keys[pg.K_UP], keys[pg.K_w]]):
-            direction = 'N'
-        elif any([keys[pg.K_RIGHT], keys[pg.K_d]]):
-            direction = 'E'
-        elif any([keys[pg.K_LEFT], keys[pg.K_a]]):
-            direction = 'W'
-        if keys[pg.K_p]:
-            if self.pause_message == 'PAUSE':
-                self.pause_message = 'RESUME'
-            else:
-                self.pause_message = 'PAUSE'
-            self._engine.toggle_pause()
+        for event in events:
+            if event.type == pg.KEYDOWN:
+                if event.key == pg.K_DOWN or event.type == pg.K_s:
+                    direction = 'S'
+                elif event.key == pg.K_UP or event.type == pg.K_w:
+                    direction = 'N'
+                elif event.key == pg.K_RIGHT or event.type == pg.K_d:
+                    direction = 'E'
+                elif event.key == pg.K_LEFT or event.type == pg.K_a:
+                    direction = 'W'
+                if event.key == pg.K_p:
+                    if self.pause_message == 'PAUSE':
+                        self.display_transparansy_screen = True
+                        self.pause_message = 'RESUME'
+                    else:
+                        self.display_transparansy_screen = False
+                        self.pause_message = 'PAUSE'
+                    self._engine.toggle_pause()
+                    
+        
         return direction
 
     def pause_menu(self, events: pg.Event, dt: float, tools: Dict[str, DrawImgsFrames], actions: Dict[str, ButtonAction]):
@@ -248,8 +257,10 @@ class Game:
                 )
                 if pause_rect.collidepoint(relative_mouse_pos):
                     if self.pause_message == 'PAUSE':
+                        self.display_transparansy_screen = True
                         self.pause_message = 'RESUME'
                     else:
+                        self.display_transparansy_screen = False
                         self.pause_message = 'PAUSE'
                     self._engine.toggle_pause()
                 if menu_rect.collidepoint(relative_mouse_pos):
@@ -298,9 +309,12 @@ class Game:
         self.draw_pacgums()
         self.draw_super_pacgums()
         self.draw_charachters()
+        if self.display_transparansy_screen:
+            self.maze_screen.blit(self.transparansy_screen, (0,0))
+            
         self.game_HUD(events, dt, tools, actions)
         # self.pause_boutton()
-        self._engine.handle_input(self.input())
+        self._engine.handle_input(self.input(events))
         self._engine.update(dt)
         
         # print(self._engine.level.pacgums)
@@ -317,9 +331,10 @@ class StartGame(ButtonAction):
         self.player = DrawCharachter('assets/pacman_sprites/pacman', 100)
         self.pacgums = DrawObject('assets/pacman_sprites/pellets/normal_pallet', 250)
         self.super_pacgums = DrawObject('assets/pacman_sprites/pellets/super_pallet', 250)
+        self.engine = engine
         
         self.ghosts = self._load_ghosts()
-        self.game_screens = Game(self.screen, engine, self.player, self.ghosts, self.pacgums, self.super_pacgums)
+        self.game_screens = Game(self.screen, self.engine, self.player, self.ghosts, self.pacgums, self.super_pacgums)
         self.generate_new_maze = False
         self.back_to_menu = False
 
@@ -338,6 +353,7 @@ class StartGame(ButtonAction):
         self.game_screens.blit_screens(self.screen, dt, events, tools, actions)
         if self.game_screens.back_to_menu == True:
             self.back_to_menu = True
+            self.game_screens._engine = self.engine
         # if self.back_to_menu == False:
         #     self.game_screens.back_to_menu = False
     

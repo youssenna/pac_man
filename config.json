@@ -7,15 +7,15 @@
     "points_per_ghost": 200,
     "seed": 42,
     "levels": [
-        { "width": 21, "height": 21, "seed": 33, "level_max_time": 1110},
-        { "width": 35, "height": 35, "seed": 12, "level_max_time": 1185},
-        { "width": 16, "height": 16, "seed": 330, "level_max_time": 1180},
-        { "width": 45, "height": 45, "seed": 133, "level_max_time": 1175},
-        { "width": 31, "height": 21, "seed": 313, "level_max_time": 7110},
-        { "width": 31, "height": 15, "seed": 393, "level_max_time": 1165},
-        { "width": 25, "height": 25, "seed": 330, "level_max_time": 1160},
-        { "width": 15, "height": 15, "seed": 31, "level_max_time": 1150},
-        { "width": 17, "height": 17, "seed": 34, "level_max_time": 1140},
-        { "width": 45, "height": 21, "seed": 0, "level_max_time": 1130}
+        { "width": 21, "height": 21, "seed": 33, "level_max_time": 90},
+        { "width": 35, "height": 35, "seed": 12, "level_max_time": 90},
+        { "width": 16, "height": 16, "seed": 330, "level_max_time": 90},
+        { "width": 45, "height": 45, "seed": 133, "level_max_time": 90},
+        { "width": 31, "height": 21, "seed": 313, "level_max_time": 90},
+        { "width": 31, "height": 15, "seed": 393, "level_max_time": 90},
+        { "width": 25, "height": 25, "seed": 330, "level_max_time": 90},
+        { "width": 15, "height": 15, "seed": 31, "level_max_time": 90},
+        { "width": 17, "height": 17, "seed": 34, "level_max_time": 90},
+        { "width": 45, "height": 21, "seed": 0, "level_max_time": 90}
     ]
 }
