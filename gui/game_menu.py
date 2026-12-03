@@ -50,6 +50,11 @@ class GameMenu:
             print(self.actions)
             print('*'*30)
             self.action.run(events, dt, self._tools, self.action)
+            if self.action.back_to_menu == True:
+                self.button_clicked = False
+                self.action.back_to_menu = False
+                self.action.game_screens.back_to_menu = False
         else:
             self.action.run(events)
+
 

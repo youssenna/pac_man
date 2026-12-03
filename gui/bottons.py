@@ -253,10 +253,7 @@ class Game:
                         self.pause_message = 'PAUSE'
                     self._engine.toggle_pause()
                 if menu_rect.collidepoint(relative_mouse_pos):
-                    from .game_menu import GameMenu
-                    game_menu = GameMenu(self._screen, tools, actions)
-                    game_menu.button_clicked = False
-                    game_menu.create_menu_screen(events, dt)
+                    self.back_to_menu = True
         
         pause_text = self._font1.render(self.pause_message, True, "red")
         menu_text = self._font1.render('MENU', True, 'red')
@@ -322,8 +319,9 @@ class StartGame(ButtonAction):
         self.super_pacgums = DrawObject('assets/pacman_sprites/pellets/super_pallet', 250)
         
         self.ghosts = self._load_ghosts()
-        self._game_screens = Game(self.screen, engine, self.player, self.ghosts, self.pacgums, self.super_pacgums)
+        self.game_screens = Game(self.screen, engine, self.player, self.ghosts, self.pacgums, self.super_pacgums)
         self.generate_new_maze = False
+        self.back_to_menu = False
 
     def _load_ghosts(self):
         return [
@@ -337,7 +335,11 @@ class StartGame(ButtonAction):
         self.screen.fill((2, 1, 36))
         print('#'*30)
         print(actions)
-        self._game_screens.blit_screens(self.screen, dt, events, tools, actions)
+        self.game_screens.blit_screens(self.screen, dt, events, tools, actions)
+        if self.game_screens.back_to_menu == True:
+            self.back_to_menu = True
+        # if self.back_to_menu == False:
+        #     self.game_screens.back_to_menu = False
     
 class Heighscores(ButtonAction):
     def show_heighscores(self, events: List[pg.Event]):
