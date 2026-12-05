@@ -1,0 +1,8 @@
+- Back to the menu screen and click on start game button to start the game
+- Use direction  or (a s d w) Keys to move the player
+- Use (p) key or click on pause button to pause the game
+- Use (m) key or click on menu button to came back to main menu if you start the game
+- If you lose you must enter your name.
+- For the name only alphapets, numbers, space and underscorde are allowed.
+- Make Sure the name didn't pass 15 characters and it has more then 3 characters
+- press enter if you finish your name

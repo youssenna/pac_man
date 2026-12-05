@@ -48,10 +48,10 @@ class GameMenu:
             # self._tools['gif_background'].render(self._screen, (0, 0))
             self._create_buttons(events)
         elif isinstance(self.action, StartGame):
-            print(self.actions)
-            print('*'*30)
             config = LoadConfig().load_config('config.json')
             self.action.engine = GameEngine(config)
+            # self.action.game_screens.player_name = ''
+            # self.action.game_screens.final_score = 0
             self.action.run(events, dt, self._tools, self.action)
             if self.action.back_to_menu == True:
                 self.button_clicked = False
@@ -59,5 +59,8 @@ class GameMenu:
                 self.action.game_screens.back_to_menu = False
         else:
             self.action.run(events)
+            if self.action.back_to_menu == True:
+                self.button_clicked = False
+                self.action.back_to_menu = False
 
 

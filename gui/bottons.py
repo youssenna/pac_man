@@ -18,6 +18,11 @@ class ButtonAction(ABC):
     def __init__(self, screen: pg.Surface, fram_obj: DrawImgsFrames):
         self.screen: pg.Surface = screen
         self.background: DrawImgsFrames = fram_obj
+        self.back_to_menu: bool = False
+        self._font0 = pg.font.SysFont(None, 80)
+        self._font1 = pg.font.SysFont(None, 50)
+        self._font2 = pg.font.SysFont(None, 30)
+        self._screen_color = (2, 1, 36)
         
     def set_background(self):
         self.background.update_and_draw_frame()
@@ -67,12 +72,22 @@ class Game:
         self.super_pacgums = super_pacgums
         
         self._font1 = pg.font.SysFont(None, 30)
+        self._font2 = pg.font.SysFont(None, 100)
         self.pause_message = 'PAUSE'
         self.back_to_menu: bool = False
         
-        self.transparansy_screen = pg.Surface((self.maze_screen.get_size()), pg.SRCALPHA)
-        self.transparansy_screen.fill((0, 0, 0, 50))
-        self.display_transparansy_screen = False
+        self.transparansy_maze_screen = pg.Surface((self.maze_screen.get_size()), pg.SRCALPHA)
+        self.transparansy_maze_screen.fill((0, 0, 0, 50))
+        self.display_maze_transparansy_screen = False
+        
+        self.transparansy_main_screen = pg.Surface((self._screen.get_size()), pg.SRCALPHA)
+        self.transparansy_main_screen.fill((0, 0, 0, 150))
+        self.display_main_transparansy_screen = False
+        
+        self.player_name = ''
+        self.final_score = 0
+        
+
         
         
     def _get_rect(self, x, y, w, h) -> pg.Rect:
@@ -227,12 +242,14 @@ class Game:
                     direction = 'W'
                 if event.key == pg.K_p:
                     if self.pause_message == 'PAUSE':
-                        self.display_transparansy_screen = True
+                        self.display_maze_transparansy_screen = True
                         self.pause_message = 'RESUME'
                     else:
-                        self.display_transparansy_screen = False
+                        self.display_maze_transparansy_screen = False
                         self.pause_message = 'PAUSE'
                     self._engine.toggle_pause()
+                else:
+                    print(event.unicode)
                     
         
         return direction
@@ -246,25 +263,29 @@ class Game:
         pg.draw.rect(self.menu_screen, botton_border_color, pause_rect, 5, 40)
         pg.draw.rect(self.menu_screen, botton_color, menu_rect, 0, 40)
         pg.draw.rect(self.menu_screen, botton_border_color, menu_rect, 5, 40)
-        for event in events:
-            if event.type == pg.MOUSEBUTTONDOWN:
-                mouse_x, mouse_y = event.pos
-                # i need to find mouse position because the bottons is
-                # not inside main surface.
-                relative_mouse_pos = (
-                    mouse_x - self.menu_screen_x,
-                    mouse_y - self.menu_screen_y
-                )
-                if pause_rect.collidepoint(relative_mouse_pos):
-                    if self.pause_message == 'PAUSE':
-                        self.display_transparansy_screen = True
-                        self.pause_message = 'RESUME'
-                    else:
-                        self.display_transparansy_screen = False
-                        self.pause_message = 'PAUSE'
-                    self._engine.toggle_pause()
-                if menu_rect.collidepoint(relative_mouse_pos):
-                    self.back_to_menu = True
+        if self._engine.state == 'playing' or self._engine.state == 'paused':
+            for event in events:
+                if event.type == pg.MOUSEBUTTONDOWN:
+                    mouse_x, mouse_y = event.pos
+                    # i need to find mouse position because the bottons is
+                    # not inside main surface.
+                    relative_mouse_pos = (
+                        mouse_x - self.menu_screen_x,
+                        mouse_y - self.menu_screen_y
+                    )
+                    if pause_rect.collidepoint(relative_mouse_pos):
+                        if self.pause_message == 'PAUSE':
+                            self.display_maze_transparansy_screen = True
+                            self.pause_message = 'RESUME'
+                        else:
+                            self.display_maze_transparansy_screen = False
+                            self.pause_message = 'PAUSE'
+                        self._engine.toggle_pause()
+                    if menu_rect.collidepoint(relative_mouse_pos):
+                        self.back_to_menu = True
+                if event.type == pg.KEYDOWN:
+                    if event.key == pg.K_m:
+                        self.back_to_menu = True
         
         pause_text = self._font1.render(self.pause_message, True, "red")
         menu_text = self._font1.render('MENU', True, 'red')
@@ -294,6 +315,50 @@ class Game:
         self.pause_menu(events, dt, tools, actions)
     # def pause_boutton(self):
     #     if pg
+    
+    def show_vectory_screen(self, events: List[pg.Event]):
+        self.display_main_transparansy_screen = True
+        self._screen.blit(self.transparansy_main_screen)
+        
+        
+        lose_mess = self._font2.render(f'YOU LOSE', True, 'red')
+        final_score = self._font2.render(f'Final score: {self._engine.player.score}', True, 'white')
+        name_mess = self._font2.render('ENTER YOUR NAME: ', True, 'yellow')
+        player_name = self._font2.render(self.player_name, True, 'green')
+        
+        score_rect = final_score.get_rect(center=self._screen.get_rect().center)
+        lose_rect = lose_mess.get_rect(center=self._screen.get_rect().center)
+        mess_name_rect = name_mess.get_rect(center=self._screen.get_rect().center)
+        name_rect = player_name.get_rect(center=self._screen.get_rect().center)
+        
+        self._screen.blit(lose_mess, (lose_rect[0], 100))
+        self._screen.blit(final_score, (score_rect[0], 200))
+        self._screen.blit(name_mess, (mess_name_rect[0], 300))
+        for event in events:
+            if event.type == pg.KEYDOWN:
+                if event.key == pg.K_BACKSPACE:
+                    if self.player_name:
+                        self.player_name = self.player_name[:-1]
+                elif (event.key == pg.K_RETURN or event.key == pg.K_KP_ENTER) and len(self.player_name) >= 3:
+                    # i need to save informations in the file
+                    import json
+                    with open('players_info.json', 'r', encoding='utf-8') as res:
+                        # print('fuck you', res.read())
+                        try:
+                            obj = json.load(res)
+                        except json.decoder.JSONDecodeError:
+                            obj = {}
+                        obj[self.player_name] = self._engine.player.score
+                    with open('players_info.json', 'w', encoding='utf-8') as res:
+                        json.dump(obj, res, indent=4)
+                    self.back_to_menu = True
+                else:
+                    input_ : str = event.unicode
+                    if (input_.isalnum() or input_ in  ['_', ' '] ) and len(self.player_name) < 15:
+
+                        self.player_name += event.unicode
+                    
+        self._screen.blit(player_name, (name_rect[0], 400))
 
     def blit_screens(self, screen: pg.Surface, dt: float, events: pg.Event, tools: Dict[str, DrawImgsFrames], actions: Dict[str, ButtonAction]):
         if self._engine.state == 'level_complete':
@@ -309,8 +374,12 @@ class Game:
         self.draw_pacgums()
         self.draw_super_pacgums()
         self.draw_charachters()
-        if self.display_transparansy_screen:
-            self.maze_screen.blit(self.transparansy_screen, (0,0))
+        if self.display_maze_transparansy_screen:
+            self.maze_screen.blit(self.transparansy_maze_screen, (0,0))
+            # player lose
+        if self._engine.state == 'victory':
+            # player won
+            pass
             
         self.game_HUD(events, dt, tools, actions)
         # self.pause_boutton()
@@ -321,6 +390,8 @@ class Game:
         screen.blit(self.maze_screen, self.maze_screen_pos)
         screen.blit(self.menu_screen, self.menu_screen_pos)
 
+        if self._engine.state == 'game_over':
+            self.show_vectory_screen(events)
         
         
  
@@ -347,9 +418,7 @@ class StartGame(ButtonAction):
         ]
     
     def run(self, events: List[pg.Event], dt: float, tools: Dict[str, DrawImgsFrames], actions: Dict[str, ButtonAction]):
-        self.screen.fill((2, 1, 36))
-        print('#'*30)
-        print(actions)
+        self.screen.fill(self._screen_color)
         self.game_screens.blit_screens(self.screen, dt, events, tools, actions)
         if self.game_screens.back_to_menu == True:
             self.back_to_menu = True
@@ -365,15 +434,75 @@ class Heighscores(ButtonAction):
         self.show_heighscores(events)
     
 class Instractions(ButtonAction):
+    def __init__(self, screen, fram_obj):
+        super().__init__(screen, fram_obj)
+        title1 = 'Welcome in yousenna&aessabry pacman game, press [n] to show'
+        title2 = ' instractions and [m] if you want back to main menu'
+        self.text1 = self._font1.render(title1, True, 'green')
+        self.text2 = self._font1.render(title2, True, 'green')
+        self.text1_rect = self.text1.get_rect(center=self.screen.get_rect().center)
+        self.text2_rect = self.text2.get_rect(center=self.screen.get_rect().center)
+        self._y_pos = 200
+        self.padding = 30
+        self._instractions = self._get_instractions()
+        self._instractions_surface = self._get_instractions_surface()
+        self._instraction_index = 0
+        self.blit_instractions_index = []
+        
+        
+    def _get_instractions(self):
+        with open('instractions.txt', 'r', encoding='utf-8') as ins:
+            return ins.readlines()
+
+    def _get_instractions_surface(self) -> Tuple[pg.Surface, Tuple[int, int]]:
+        '''
+        it return the text surace of all instraction with there position       
+        '''
+        surface = []
+        for ins_text in self._instractions:
+            ins = self._font2.render(ins_text, True, 'white')
+            ins_pos = ins.get_rect(center=self.screen.get_rect().center)[0], self._y_pos
+            self._y_pos += self.padding
+            surface.append((ins, ins_pos))
+        return surface
+        
     def show_instractions(self, events: List[pg.Event]):
-        print('show instractions.')
+        self.screen.fill(self._screen_color)
+        self.screen.blit(self.text1, (self.text1_rect[0], 100))
+        self.screen.blit(self.text2, (self.text2_rect[0], 150))
+        for event in events:
+            if event.type == pg.KEYDOWN:
+                if event.key == pg.K_n:
+                    if self._instraction_index < len(self._instractions):
+                        self.blit_instractions_index.append(self._instraction_index)
+                        self._instraction_index += 1
+                if event.key == pg.K_m:
+                    self.back_to_menu = True
+
+        if self.blit_instractions_index:
+            for i in self.blit_instractions_index:
+                surface, pos = self._instractions_surface[i]
+                self.screen.blit(surface, pos)
+            
 
     def run(self, events: List[pg.Event]):
         self.show_instractions(events)
     
 class Exit(ButtonAction):
+    def __init__(self, screen, fram_obj):
+        super().__init__(screen, fram_obj)
+        self.text = self._font0.render('ARE YOU SURE YOU WANT TO EXIT (Y/N)', True, 'white')
+        self.text_rect = self.text.get_rect(center=self.screen.get_rect().center)
+        
     def exit_game(self, events: List[pg.Event]):
-        print('exit game.')
+        self.screen.fill(self._screen_color)
+        self.screen.blit(self.text, self.text_rect)
+        for event in events:
+            if event.type == pg.KEYDOWN:
+                if event.key == pg.K_y:
+                    exit(0)
+                if event.key == pg.K_n:
+                    self.back_to_menu = True
     
     def run(self, events: List[pg.Event]):
         self.exit_game(events)
