@@ -42,9 +42,9 @@ class GameMenu:
     
     def create_menu_screen(self, events: List[pg.Event], dt: float):
         if not self.button_clicked:
-            # self._render_background()
+            self._render_background()
             # self._screen.blit(gif.blit_ready(), (0, 0))
-            self._screen.blit(pg.transform.scale(self._tools['gif_background'].blit_ready(), (1280, 800)))
+            # self._screen.blit(pg.transform.scale(self._tools['gif_background'].blit_ready(), (1280, 800)))
             # self._tools['gif_background'].render(self._screen, (0, 0))
             self._create_buttons(events)
         elif isinstance(self.action, StartGame):

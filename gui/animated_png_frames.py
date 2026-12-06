@@ -75,14 +75,31 @@ class DrawImgsFrames:
 
 
 class DrawCharachter:
-    def __init__(self, folder: str, animation_speed: int):
+    def __init__(self, folder: str, animation_speed: int, ghost: bool = False,
+                 frightended_folder: None | str = None,
+                 eays_folder: None | str = None):
         self.animation_speed = animation_speed
         self.up_frames = self._load_frames(folder + '/up')
         self.down_frames = self._load_frames(folder + '/down')
         self.left_frames = self._load_frames(folder + '/left')
         self.right_frames = self._load_frames(folder + '/right')
+        if ghost:
+            
+            self.frightended_up_frames = self._load_frames(frightended_folder + '/up')
+            self.frightended_down_frames = self._load_frames(frightended_folder + '/down')
+            self.frightended_left_frames = self._load_frames(frightended_folder + '/left')
+            self.frightended_right_frames = self._load_frames(frightended_folder + '/right')
+            self.scared_ghost_current_frame = 0
+
+            self.eays_up_frames = self._load_frames(eays_folder + '/up')
+            self.eays_down_frames = self._load_frames(eays_folder + '/down')
+            self.eays_left_frames = self._load_frames(eays_folder + '/left')
+            self.eays_right_frames = self._load_frames(eays_folder + '/right')
+            self.eays_current_frame = 0
+    
         self.frames_len = 1
         self.current_frame = 0
+
         self.anim_last_update = pg.time.get_ticks()
 
     def _load_frames(self, folder_name: str):
@@ -91,36 +108,72 @@ class DrawCharachter:
             for img in sorted(glob.glob(folder_name + '/*.png'))
         ]
            
-    def _update_frame(self):
+    def _update_frame(self, ghost_State: None | str = None):
         now = pg.time.get_ticks()
         if now - self.anim_last_update > self.animation_speed:
-            self.current_frame = (self.current_frame + 1) % self.frames_len
+            if ghost_State == 'scared':
+                self.scared_ghost_current_frame = (self.scared_ghost_current_frame + 1) % self.frames_len
+            elif ghost_State == 'eaten':
+                self.eays_current_frame = (self.eays_current_frame + 1) % self.frames_len
+            else:
+                self.current_frame = (self.current_frame + 1) % self.frames_len
             self.anim_last_update = pg.time.get_ticks()
     
     def update_and_draw_frame(self, screen: pg.Surface,
                               expected_image_size: Tuple[int, int],
                               position: Tuple[int, int],
-                              direction: str, padding: Tuple[int, int]):
+                              direction: str, padding: Tuple[int, int], ghost_State: None | str = None):
         x, y =  expected_image_size
         x_padd, y_padd = padding
         image_size = (x - x_padd * 2, y - y_padd * 2)
         x_pos, y_pos = position
+        if ghost_State == 'scared':
+            if direction == 'W':
+                self.current_img = pg.transform.scale(self.frightended_left_frames[self.scared_ghost_current_frame], image_size)
+                self.frames_len = len(self.frightended_left_frames)
+            elif direction == 'S':
+                self.current_img = pg.transform.scale(self.frightended_down_frames[self.scared_ghost_current_frame], image_size)
+                self.frames_len = len(self.frightended_down_frames)
+            
+            elif direction == 'N':
+                self.current_img = pg.transform.scale(self.frightended_up_frames[self.scared_ghost_current_frame], image_size)
+                self.frames_len = len(self.frightended_up_frames)
+            
+            elif direction == 'E':
+                self.current_img = pg.transform.scale(self.frightended_right_frames[self.scared_ghost_current_frame], image_size)
+                self.frames_len = len(self.frightended_right_frames)
+        elif ghost_State == 'eaten':
+            if direction == 'W':
+                self.current_img = pg.transform.scale(self.eays_left_frames[self.eays_current_frame], image_size)
+                self.frames_len = len(self.eays_left_frames)
+            elif direction == 'S':
+                self.current_img = pg.transform.scale(self.eays_down_frames[self.eays_current_frame], image_size)
+                self.frames_len = len(self.frightended_down_frames)
+            
+            elif direction == 'N':
+                self.current_img = pg.transform.scale(self.eays_up_frames[self.eays_current_frame], image_size)
+                self.frames_len = len(self.eays_up_frames)
+            
+            elif direction == 'E':
+                self.current_img = pg.transform.scale(self.eays_right_frames[self.eays_current_frame], image_size)
+                self.frames_len = len(self.eays_right_frames)
+        else:
          
-        if direction == 'W':
-            self.current_img = pg.transform.scale(self.left_frames[self.current_frame], image_size)
-            self.frames_len = len(self.left_frames)
-        elif direction == 'S':
-            self.current_img = pg.transform.scale(self.down_frames[self.current_frame], image_size)
-            self.frames_len = len(self.down_frames)
-        
-        elif direction == 'N':
-            self.current_img = pg.transform.scale(self.up_frames[self.current_frame], image_size)
-            self.frames_len = len(self.up_frames)
-        
-        elif direction == 'E':
-            self.current_img = pg.transform.scale(self.right_frames[self.current_frame], image_size)
-            self.frames_len = len(self.right_frames)
-        self._update_frame()
+            if direction == 'W':
+                self.current_img = pg.transform.scale(self.left_frames[self.current_frame], image_size)
+                self.frames_len = len(self.left_frames)
+            elif direction == 'S':
+                self.current_img = pg.transform.scale(self.down_frames[self.current_frame], image_size)
+                self.frames_len = len(self.down_frames)
+            
+            elif direction == 'N':
+                self.current_img = pg.transform.scale(self.up_frames[self.current_frame], image_size)
+                self.frames_len = len(self.up_frames)
+            
+            elif direction == 'E':
+                self.current_img = pg.transform.scale(self.right_frames[self.current_frame], image_size)
+                self.frames_len = len(self.right_frames)
+        self._update_frame(ghost_State)
         screen.blit(self.current_img, (x_pos + x_padd, y_pos + y_padd))
         # self.frame_rect = self.current_img.get_rect(topleft=(self.x, self.y))
         

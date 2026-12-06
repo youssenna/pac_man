@@ -19,21 +19,19 @@ class Tools:
     def _get_imgs_tools(self, screen_size: Tuple[int, int]) -> Dict[str, DrawImgsFrames]:
         screen_w, screen_h = screen_size
         return {
-            # 'menu_background': DrawImgsFrames('assets/backgrounds/tst', screen, 10, (self.game_info._screen_w, self.game_info._screen_h)),
-            'maze_background': DrawImgsFrames('assets/backgrounds/maze_background', self._screen, 200, (screen_w, screen_h)),
+            'menu_background': DrawImgsFrames('assets/backgrounds/main_menu', self._screen, 120, (screen_w, screen_h)),
             'start_game': DrawImgsFrames('assets/buttons/start_game', self._screen,  150, (300, 200), False, (0, 0), (300, 140), 10),
             'instructions': DrawImgsFrames('assets/buttons/instructions', self._screen, 150, (300, 200), False, (screen_w - 300, 0), (650, 140), 10),
             'high_scores': DrawImgsFrames('assets/buttons/high_scores', self._screen, 150, (300, 200), False, (0, screen_h - 200),(300, 370), 10),
             'exit': DrawImgsFrames('assets/buttons/exit', self._screen, 150, (300, 200), False, (screen_w - 300, screen_h - 200), (650, 370), 10),
-            'gif_background': gif_pg.load("assets/background2.gif")
         }
         
     def _get_buttons_action(self):
         return {
-            'start_game': StartGame(self._screen, self.imgs_tools['maze_background'], self._engine),
-            'instructions': Instractions(self._screen, self.imgs_tools['maze_background']),
-            'high_scores': Heighscores(self._screen, self.imgs_tools['maze_background'], self._engine),
-            'exit': Exit(self._screen, self.imgs_tools['maze_background']),
+            'start_game': StartGame(self._screen, self._engine),
+            'instructions': Instractions(self._screen),
+            'high_scores': Heighscores(self._screen, self._engine),
+            'exit': Exit(self._screen),
         }
 
 class PacmanGui:
@@ -52,14 +50,6 @@ class PacmanGui:
         return screen
     
     
-    def _get_buttons_action(self, tools: Dict[str, DrawImgsFrames]):
-        return {
-            'start_game': StartGame(self._screen, tools['maze_background'], self._engine),
-            'instructions': Instractions(self._screen, tools['maze_background']),
-            'high_scores': Heighscores(self._screen, tools['maze_background']),
-            'exit': Exit(self._screen, tools['maze_background']),
-        }
- 
     
     def _welcome_message(self, screen):
         screen.fill('yellow')
@@ -85,6 +75,9 @@ class PacmanGui:
             for event in events:
                 if event.type == pg.QUIT:
                     run_game = False
+                if event.type == pg.KEYDOWN:
+                    if event.key == pg.K_ESCAPE:
+                        run_game = False
             menu.create_menu_screen(events, dt)
 
             pg.display.update()

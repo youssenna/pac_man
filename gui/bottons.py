@@ -16,9 +16,8 @@ from mazegenerator import MazeGenerator
 
 
 class ButtonAction(ABC):
-    def __init__(self, screen: pg.Surface, fram_obj: DrawImgsFrames):
+    def __init__(self, screen: pg.Surface):
         self.screen: pg.Surface = screen
-        self.background: DrawImgsFrames = fram_obj
         self.back_to_menu: bool = False
         self._font0 = pg.font.SysFont(None, 80)
         self._font1 = pg.font.SysFont(None, 50)
@@ -232,12 +231,13 @@ class Game:
                                           (player_x, player_y), direction,
                                           (x_padding, y_padding))
         for ghost, draw_obj in zip(self._engine.level.ghosts, self.ghosts):
+            print(ghost.state)
             ghost_x = self._engine.get_ghost_visual_position(ghost)[0] * self.cell_volume_w + 40
             ghost_y = self._engine.get_ghost_visual_position(ghost)[1] * self.cell_volume_h + 30
             draw_obj.update_and_draw_frame(self.maze_screen,
                                           (self.cell_volume_w, self.cell_volume_h),
                                           (ghost_x, ghost_y), ghost.direction,
-                                          (x_padding, y_padding))
+                                          (x_padding, y_padding), ghost.state)
         # player = Player(self.maze_screen,)
         
     def input(self, events: List[pg.Event]):
@@ -407,8 +407,8 @@ class Game:
  
 class StartGame(ButtonAction):
     
-    def __init__(self, screen, background, engine: GameEngine):
-        super().__init__(screen, background)
+    def __init__(self, screen, engine: GameEngine):
+        super().__init__(screen)
         self.player = DrawCharachter('assets/pacman_sprites/pacman', 100)
         self.pacgums = DrawObject('assets/pacman_sprites/pellets/normal_pallet', 250)
         self.super_pacgums = DrawObject('assets/pacman_sprites/pellets/super_pallet', 250)
@@ -421,10 +421,18 @@ class StartGame(ButtonAction):
 
     def _load_ghosts(self):
         return [
-            DrawCharachter('assets/pacman_sprites/ghosts/green', 100),
-            DrawCharachter('assets/pacman_sprites/ghosts/orange', 100),
-            DrawCharachter('assets/pacman_sprites/ghosts/pink', 100),
-            DrawCharachter('assets/pacman_sprites/ghosts/red', 100)
+            DrawCharachter('assets/pacman_sprites/ghosts/red', 100, ghost=True,
+                           frightended_folder='assets/pacman_sprites/frightened_ghost',
+                           eays_folder='assets/ghost_eyes'),
+            DrawCharachter('assets/pacman_sprites/ghosts/green', 100, ghost=True,
+                           frightended_folder='assets/pacman_sprites/frightened_ghost',
+                           eays_folder='assets/ghost_eyes'),
+            DrawCharachter('assets/pacman_sprites/ghosts/orange', 100, ghost=True,
+                           frightended_folder='assets/pacman_sprites/frightened_ghost',
+                           eays_folder='assets/ghost_eyes'),
+            DrawCharachter('assets/pacman_sprites/ghosts/pink', 100, ghost=True,
+                           frightended_folder='assets/pacman_sprites/frightened_ghost',
+                           eays_folder='assets/ghost_eyes')
         ]
     
     def run(self, events: List[pg.Event], dt: float, tools: Dict[str, DrawImgsFrames], actions: Dict[str, ButtonAction]):
@@ -437,8 +445,8 @@ class StartGame(ButtonAction):
         #     self.game_screens.back_to_menu = False
     
 class Heighscores(ButtonAction):
-    def __init__(self, screen, fram_obj, engine: GameEngine):
-        super().__init__(screen, fram_obj)
+    def __init__(self, screen, engine: GameEngine):
+        super().__init__(screen)
         self._engine = engine
         self.hightscoor_file = self._engine.config.highscore_filename
         self.read_file = True
@@ -486,8 +494,8 @@ class Heighscores(ButtonAction):
         self.show_heighscores(events)
     
 class Instractions(ButtonAction):
-    def __init__(self, screen, fram_obj):
-        super().__init__(screen, fram_obj)
+    def __init__(self, screen):
+        super().__init__(screen)
         title1 = 'Welcome in yousenna&aessabry pacman game, press [n] to show'
         title2 = ' instractions and [m] if you want back to main menu'
         self.text1 = self._font1.render(title1, True, 'green')
@@ -541,8 +549,8 @@ class Instractions(ButtonAction):
         self.show_instractions(events)
     
 class Exit(ButtonAction):
-    def __init__(self, screen, fram_obj):
-        super().__init__(screen, fram_obj)
+    def __init__(self, screen):
+        super().__init__(screen)
         self.text = self._font0.render('ARE YOU SURE YOU WANT TO EXIT (Y/N)', True, 'white')
         self.text_rect = self.text.get_rect(center=self.screen.get_rect().center)
         
