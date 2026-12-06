@@ -32,7 +32,7 @@ class Tools:
         return {
             'start_game': StartGame(self._screen, self.imgs_tools['maze_background'], self._engine),
             'instructions': Instractions(self._screen, self.imgs_tools['maze_background']),
-            'high_scores': Heighscores(self._screen, self.imgs_tools['maze_background']),
+            'high_scores': Heighscores(self._screen, self.imgs_tools['maze_background'], self._engine),
             'exit': Exit(self._screen, self.imgs_tools['maze_background']),
         }
 

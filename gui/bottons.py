@@ -9,6 +9,7 @@ from .game_info import GameInfo
 from backend import GameEngine, LevelConfig
 import pygame as pg
 import gif_pygame as gif_pg
+import json
 
 
 from mazegenerator import MazeGenerator
@@ -73,6 +74,7 @@ class Game:
         
         self._font1 = pg.font.SysFont(None, 30)
         self._font2 = pg.font.SysFont(None, 100)
+        self._font3 = pg.font.SysFont(None, 150)
         self.pause_message = 'PAUSE'
         self.back_to_menu: bool = False
         
@@ -86,8 +88,18 @@ class Game:
         
         self.player_name = ''
         self.final_score = 0
-        
-
+        self.hightscoor_file = self._engine.config.highscore_filename
+        try:
+            with open(self.hightscoor_file, 'r', encoding='utf-8') as res:
+            # print('fuck you', res.read())
+                try:
+                    self.game_data: Dict[str, str] = json.load(res)
+                except json.decoder.JSONDecodeError:
+                    self.game_data = {}
+        except FileNotFoundError:
+            raise FileNotFoundError(f'please make sure the existance of "{self.hightscoor_file}" file')
+        except PermissionError:
+            raise PermissionError(f'please make sure the "{self.hightscoor_file}" file has the right premessions')
         
         
     def _get_rect(self, x, y, w, h) -> pg.Rect:
@@ -241,7 +253,7 @@ class Game:
                 elif event.key == pg.K_LEFT or event.type == pg.K_a:
                     direction = 'W'
                 if event.key == pg.K_p:
-                    if self.pause_message == 'PAUSE':
+                    if self._engine.state == 'paused':
                         self.display_maze_transparansy_screen = True
                         self.pause_message = 'RESUME'
                     else:
@@ -274,7 +286,7 @@ class Game:
                         mouse_y - self.menu_screen_y
                     )
                     if pause_rect.collidepoint(relative_mouse_pos):
-                        if self.pause_message == 'PAUSE':
+                        if self._engine.state == 'playing':
                             self.display_maze_transparansy_screen = True
                             self.pause_message = 'RESUME'
                         else:
@@ -316,24 +328,28 @@ class Game:
     # def pause_boutton(self):
     #     if pg
     
-    def show_vectory_screen(self, events: List[pg.Event]):
+    def show_vectory_screen(self, events: List[pg.Event], vectory: bool = False):
         self.display_main_transparansy_screen = True
         self._screen.blit(self.transparansy_main_screen)
+        message = 'YOU WON' if vectory else 'YOU LOSE'
+        message_color = 'green' if vectory else 'red'
         
-        
-        lose_mess = self._font2.render(f'YOU LOSE', True, 'red')
+        lose_mess = self._font2.render(message, True, message_color)
         final_score = self._font2.render(f'Final score: {self._engine.player.score}', True, 'white')
         name_mess = self._font2.render('ENTER YOUR NAME: ', True, 'yellow')
         player_name = self._font2.render(self.player_name, True, 'green')
+        game_overt_message = self._font3.render('Game Over', True, message_color)
         
         score_rect = final_score.get_rect(center=self._screen.get_rect().center)
         lose_rect = lose_mess.get_rect(center=self._screen.get_rect().center)
         mess_name_rect = name_mess.get_rect(center=self._screen.get_rect().center)
         name_rect = player_name.get_rect(center=self._screen.get_rect().center)
+        game_over_rect = game_overt_message.get_rect(center=self._screen.get_rect().center)
         
         self._screen.blit(lose_mess, (lose_rect[0], 100))
         self._screen.blit(final_score, (score_rect[0], 200))
         self._screen.blit(name_mess, (mess_name_rect[0], 300))
+        self._screen.blit(game_overt_message, (game_over_rect[0], 550))
         for event in events:
             if event.type == pg.KEYDOWN:
                 if event.key == pg.K_BACKSPACE:
@@ -341,20 +357,14 @@ class Game:
                         self.player_name = self.player_name[:-1]
                 elif (event.key == pg.K_RETURN or event.key == pg.K_KP_ENTER) and len(self.player_name) >= 3:
                     # i need to save informations in the file
-                    import json
-                    with open('players_info.json', 'r', encoding='utf-8') as res:
-                        # print('fuck you', res.read())
-                        try:
-                            obj = json.load(res)
-                        except json.decoder.JSONDecodeError:
-                            obj = {}
-                        obj[self.player_name] = self._engine.player.score
-                    with open('players_info.json', 'w', encoding='utf-8') as res:
-                        json.dump(obj, res, indent=4)
+                    
+                    self.game_data[self.player_name] = self._engine.player.score
+                    with open(self.hightscoor_file, 'w', encoding='utf-8') as res:
+                        json.dump(self.game_data, res, indent=4)
                     self.back_to_menu = True
                 else:
                     input_ : str = event.unicode
-                    if (input_.isalnum() or input_ in  ['_', ' '] ) and len(self.player_name) < 15:
+                    if (input_.isalnum() or input_ == ' ') and len(self.player_name) < 10:
 
                         self.player_name += event.unicode
                     
@@ -377,9 +387,6 @@ class Game:
         if self.display_maze_transparansy_screen:
             self.maze_screen.blit(self.transparansy_maze_screen, (0,0))
             # player lose
-        if self._engine.state == 'victory':
-            # player won
-            pass
             
         self.game_HUD(events, dt, tools, actions)
         # self.pause_boutton()
@@ -389,6 +396,9 @@ class Game:
         # print(self._engine.level.pacgums)
         screen.blit(self.maze_screen, self.maze_screen_pos)
         screen.blit(self.menu_screen, self.menu_screen_pos)
+
+        if self._engine.state == 'victory':
+            self.show_vectory_screen(events, vectory=True)
 
         if self._engine.state == 'game_over':
             self.show_vectory_screen(events)
@@ -427,8 +437,50 @@ class StartGame(ButtonAction):
         #     self.game_screens.back_to_menu = False
     
 class Heighscores(ButtonAction):
+    def __init__(self, screen, fram_obj, engine: GameEngine):
+        super().__init__(screen, fram_obj)
+        self._engine = engine
+        self.hightscoor_file = self._engine.config.highscore_filename
+        self.read_file = True
+        self.top_players: List[pg.Surface] = []
+        self.title = 'back to main menu by clicking on [m] key'
+        self.title_text = self._font0.render(self.title, True, 'white')
+        self.title_rect = self.title_text.get_rect(center=self.screen.get_rect().center)
+        self.start_y = 20
+        self.players_start_y = 60
+        self.padding = 50
+            
+            
     def show_heighscores(self, events: List[pg.Event]):
-        print('show heighscores.')
+        # print(self.sorted_data)
+        if self.read_file:
+            print('fuck you')
+            with open(self.hightscoor_file, 'r', encoding='utf-8') as data_file:
+                
+                self.data: Dict[str, str] = json.load(data_file)
+            self.sorted_data = sorted(self.data, key=lambda x: self.data[x], reverse=True)
+            self.read_file = False
+            self.top_players = []
+            y_pos = self.players_start_y
+            for index, player in enumerate(self.sorted_data):
+                if index >= 10:
+                    break
+                text = f'{index+1}. {player} - {self.data[player]} pts'
+                player_text = self._font1.render(text, True, 'yellow')
+                y_pos += self.padding
+                text_pos = player_text.get_rect(center=self.screen.get_rect().center)[0], y_pos
+                self.top_players.append((player_text, text_pos))
+        self.screen.fill(self._screen_color)
+        self.screen.blit(self.title_text, (self.title_rect[0], self.start_y))
+        for player, pos in self.top_players:
+            self.screen.blit(player, pos)
+        for event in events:
+            if event.type == pg.KEYDOWN:
+                if event.key == pg.K_m:
+                    self.back_to_menu = True
+        
+        # exit(0)
+        
         
     def run(self, events: List[pg.Event]):
         self.show_heighscores(events)

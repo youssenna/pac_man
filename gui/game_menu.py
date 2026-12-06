@@ -3,7 +3,7 @@ from typing import Dict, List
 import pygame as pg
 
 from .animated_png_frames import DrawImgsFrames
-from .bottons import ButtonAction, StartGame
+from .bottons import ButtonAction, StartGame, Heighscores
 from backend import GameEngine, LoadConfig
 
 
@@ -62,5 +62,7 @@ class GameMenu:
             if self.action.back_to_menu == True:
                 self.button_clicked = False
                 self.action.back_to_menu = False
+                if isinstance(self.action, Heighscores):
+                    self.action.read_file = True
 
 
