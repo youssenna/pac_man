@@ -1,7 +1,6 @@
 from typing import List, Tuple, Self, Dict
 
 import pygame as pg
-import gif_pygame as gif_pg
 
 from .game_info import GameInfo
 from .animated_png_frames import DrawImgsFrames

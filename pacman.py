@@ -1,7 +1,6 @@
 
 from gui import PacmanGui, GameInfo
 from backend import GameEngine, LoadConfig
-from mazegenerator import MazeGenerator
 
 def main():
     config = LoadConfig().load_config('config.json')

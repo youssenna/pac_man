@@ -8,11 +8,7 @@ from .game_info import GameInfo
 
 from backend import GameEngine, LevelConfig
 import pygame as pg
-import gif_pygame as gif_pg
 import json
-
-
-from mazegenerator import MazeGenerator
 
 
 class ButtonAction(ABC):
@@ -90,7 +86,6 @@ class Game:
         self.hightscoor_file = self._engine.config.highscore_filename
         try:
             with open(self.hightscoor_file, 'r', encoding='utf-8') as res:
-            # print('fuck you', res.read())
                 try:
                     self.game_data: Dict[str, str] = json.load(res)
                 except json.decoder.JSONDecodeError:
@@ -174,8 +169,6 @@ class Game:
     def render_maze(self):
         self.width = self._engine.level_config.width
         self.height = self._engine.level_config.height
-        # self.width = 30
-        # self.height = 20
         self.cell_volume_w = (self.maze_screen_w - 80) / self.width
         self.cell_volume_h = (self.maze_screen_h - 60) / self.height
         if self.create_new_maze:
@@ -189,10 +182,6 @@ class Game:
         closed_cell_color = (20, 40, 160)
         for raw in self.maze:
             for cell in raw:
-                # self.draw_pacgums(y_index, x_index)
-                # print(x_index, y_index)
-                # cell.cell_volume_w = cell_volume_w
-                # cell.cell_volume_h = cell_volume_h
                 if (cell.top_wall() and cell.buttom_wall() and cell.right_wall() and cell.left_wall()):
                     pg.draw.rect(self.maze_screen, closed_cell_color, pg.Rect(cell.x_pos, cell.y_pos, cell.cell_volume_w, cell.cell_volume_h))
                 if cell.top_wall():
@@ -231,14 +220,12 @@ class Game:
                                           (player_x, player_y), direction,
                                           (x_padding, y_padding))
         for ghost, draw_obj in zip(self._engine.level.ghosts, self.ghosts):
-            print(ghost.state)
             ghost_x = self._engine.get_ghost_visual_position(ghost)[0] * self.cell_volume_w + 40
             ghost_y = self._engine.get_ghost_visual_position(ghost)[1] * self.cell_volume_h + 30
             draw_obj.update_and_draw_frame(self.maze_screen,
                                           (self.cell_volume_w, self.cell_volume_h),
                                           (ghost_x, ghost_y), ghost.direction,
                                           (x_padding, y_padding), ghost.state)
-        # player = Player(self.maze_screen,)
         
     def input(self, events: List[pg.Event]):
         direction = 'non'
@@ -260,8 +247,6 @@ class Game:
                         self.display_maze_transparansy_screen = False
                         self.pause_message = 'PAUSE'
                     self._engine.toggle_pause()
-                else:
-                    print(event.unicode)
                     
         
         return direction
@@ -279,8 +264,6 @@ class Game:
             for event in events:
                 if event.type == pg.MOUSEBUTTONDOWN:
                     mouse_x, mouse_y = event.pos
-                    # i need to find mouse position because the bottons is
-                    # not inside main surface.
                     relative_mouse_pos = (
                         mouse_x - self.menu_screen_x,
                         mouse_y - self.menu_screen_y
@@ -325,8 +308,6 @@ class Game:
         self.menu_screen.blit(time_text, (40, 170))
         
         self.pause_menu(events, dt, tools, actions)
-    # def pause_boutton(self):
-    #     if pg
     
     def show_vectory_screen(self, events: List[pg.Event], vectory: bool = False):
         self.display_main_transparansy_screen = True
@@ -355,9 +336,7 @@ class Game:
                 if event.key == pg.K_BACKSPACE:
                     if self.player_name:
                         self.player_name = self.player_name[:-1]
-                elif (event.key == pg.K_RETURN or event.key == pg.K_KP_ENTER) and len(self.player_name) >= 3:
-                    # i need to save informations in the file
-                    
+                elif (event.key == pg.K_RETURN or event.key == pg.K_KP_ENTER) and len(self.player_name) >= 3:                    
                     self.game_data[self.player_name] = self._engine.player.score
                     with open(self.hightscoor_file, 'w', encoding='utf-8') as res:
                         json.dump(self.game_data, res, indent=4)
@@ -386,14 +365,11 @@ class Game:
         self.draw_charachters()
         if self.display_maze_transparansy_screen:
             self.maze_screen.blit(self.transparansy_maze_screen, (0,0))
-            # player lose
             
         self.game_HUD(events, dt, tools, actions)
-        # self.pause_boutton()
         self._engine.handle_input(self.input(events))
         self._engine.update(dt)
         
-        # print(self._engine.level.pacgums)
         screen.blit(self.maze_screen, self.maze_screen_pos)
         screen.blit(self.menu_screen, self.menu_screen_pos)
 
@@ -460,9 +436,7 @@ class Heighscores(ButtonAction):
             
             
     def show_heighscores(self, events: List[pg.Event]):
-        # print(self.sorted_data)
         if self.read_file:
-            print('fuck you')
             with open(self.hightscoor_file, 'r', encoding='utf-8') as data_file:
                 
                 self.data: Dict[str, str] = json.load(data_file)

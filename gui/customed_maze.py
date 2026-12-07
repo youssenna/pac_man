@@ -13,7 +13,6 @@ class Cell:
         self.wall_stat = wall_stat
         self.cell_volume_w = cell_volume_w
         self.cell_volume_h = cell_volume_h
-        print(cell_volume_w, cell_volume_h)
         self.x_desplacement = x_dep
         self.y_desplacement = y_dep
         self.x_pos = self.cell_volume_w * self.x + self.x_desplacement

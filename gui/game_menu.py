@@ -13,6 +13,7 @@ class GameMenu:
         self._tools = tools
         self.actions = actions
         self.button_clicked: bool = False
+        self._create_new_engine = False
         
         
     
@@ -49,7 +50,9 @@ class GameMenu:
             self._create_buttons(events)
         elif isinstance(self.action, StartGame):
             config = LoadConfig().load_config('config.json')
-            self.action.engine = GameEngine(config)
+            if self._create_new_engine:
+                self.action.engine = GameEngine(config)
+                self._create_new_engine = False
             # self.action.game_screens.player_name = ''
             # self.action.game_screens.final_score = 0
             self.action.run(events, dt, self._tools, self.action)
@@ -57,6 +60,7 @@ class GameMenu:
                 self.button_clicked = False
                 self.action.back_to_menu = False
                 self.action.game_screens.back_to_menu = False
+                self._create_new_engine = True
         else:
             self.action.run(events)
             if self.action.back_to_menu == True:
