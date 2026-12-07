@@ -141,9 +141,10 @@ def build_config(data: dict) -> Config:
         levels=levels
     )
 
-
+import sys
 class LoadConfig:
-    def load_config(self, path: str) -> Config:
+    def load_config(self) -> Config:
+        path = sys.argv[1]
         try:
             text = read_config_file(path)
         except FileNotFoundError:

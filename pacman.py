@@ -1,14 +1,13 @@
 
 from gui import PacmanGui, GameInfo
 from backend import GameEngine, LoadConfig
+from sys import argv
+from typing import List
+
 
 def main():
-    config = LoadConfig().load_config('config.json')
+    config = LoadConfig().load_config()
     engine = GameEngine(config)
-    game_info = GameInfo(config, (1280, 720))
-    
-    
-    
     gui = PacmanGui(engine, (1280, 650))
     gui.run()
 

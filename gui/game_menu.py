@@ -49,7 +49,7 @@ class GameMenu:
             # self._tools['gif_background'].render(self._screen, (0, 0))
             self._create_buttons(events)
         elif isinstance(self.action, StartGame):
-            config = LoadConfig().load_config('config.json')
+            config = LoadConfig().load_config()
             if self._create_new_engine:
                 self.action.engine = GameEngine(config)
                 self._create_new_engine = False
@@ -60,6 +60,8 @@ class GameMenu:
                 self.button_clicked = False
                 self.action.back_to_menu = False
                 self.action.game_screens.back_to_menu = False
+                self._create_new_engine = True
+            if self.action.engine.state == 'vectory' or self.action.engine.state == 'game_over':
                 self._create_new_engine = True
         else:
             self.action.run(events)

@@ -19,10 +19,10 @@ class Tools:
         screen_w, screen_h = screen_size
         return {
             'menu_background': DrawImgsFrames('assets/backgrounds/main_menu', self._screen, 120, (screen_w, screen_h)),
-            'start_game': DrawImgsFrames('assets/buttons/start_game', self._screen,  150, (300, 200), False, (0, 0), (300, 140), 10),
-            'instructions': DrawImgsFrames('assets/buttons/instructions', self._screen, 150, (300, 200), False, (screen_w - 300, 0), (650, 140), 10),
-            'high_scores': DrawImgsFrames('assets/buttons/high_scores', self._screen, 150, (300, 200), False, (0, screen_h - 200),(300, 370), 10),
-            'exit': DrawImgsFrames('assets/buttons/exit', self._screen, 150, (300, 200), False, (screen_w - 300, screen_h - 200), (650, 370), 10),
+            'start_game': DrawImgsFrames('assets/buttons/start_game', self._screen,  150, (220, 150), False, (0, 0), (400, 220), 10),
+            'instructions': DrawImgsFrames('assets/buttons/instructions', self._screen, 150, (220, 150), False, (screen_w - 300, 0), (680, 220), 10),
+            'high_scores': DrawImgsFrames('assets/buttons/high_scores', self._screen, 150, (220, 150), False, (0, screen_h - 200),(400, 380), 10),
+            'exit': DrawImgsFrames('assets/buttons/exit', self._screen, 150, (220, 150), False, (screen_w - 300, screen_h - 200), (680, 380), 10),
         }
         
     def _get_buttons_action(self):
