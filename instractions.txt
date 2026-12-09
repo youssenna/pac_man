@@ -8,3 +8,7 @@
 - Press enter if you enter your name
 - Use exit button on the menu screen then [y] key to exit the game or you can use esc key anywhere in the game
 or simply you can close the window
+- Make Sure the Heighscores file syntax is valid as Dict[str, int] str is the name of player and int is he's score
+if the score of player is not int it will take 0 as default one.
+also if the syntax of hightscore file not valid as montioned befor the game will treat as empty file
+Buttons of main screen: Play new game - Show top 10 Heighscores - Instractions - Exit

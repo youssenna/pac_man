@@ -21,10 +21,10 @@ debug: install
 clean:
 	find . \( -name "__pycache__" -o -name ".mypy_cache" -o -name ".venv" -o -name "venv" -o -name "cache" \) -exec rm -rf {} +
 
-lint:
-	FLAKE8 .
-	MYPY  . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
+lint:
+	$(FLAKE8) .  --exclude='llm_sdk cache .venv'
+	$(MYPY) . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --disable-error-code=list-item --exclude 'cache|.venv|llm_sdk'
 
 lint-strict:
 	FLAKE8 .

@@ -38,9 +38,13 @@ class PacmanGui:
         self._engine: GameEngine  = engine
         self._screen_w, self._screen_h = screen_size
         pg.init()
-        self._font1 = pg.font.SysFont(None, 100)
+        self._font1 = pg.font.SysFont(None, 200)
         self._screen = self._creat_window()
+        self.now = pg.time.get_ticks()
         
+        self.welc_msg = self._font1.render("welcome back", True, "white")
+        self.welc_msg_center_pos = self.welc_msg.get_rect(center=self._screen.get_rect().center)
+
     def _creat_window(self) -> pg.Surface:
         screen: pg.Surface = pg.display.set_mode((self._screen_w, self._screen_h))
         pg.display.set_caption("Pac-Man yousenna && aessabri")
@@ -50,10 +54,9 @@ class PacmanGui:
     
     
     
-    def _welcome_message(self, screen):
-        screen.fill('yellow')
-        text = self._font1.render("welcome back", True, "white", 'red')
-        screen.blit(text, (400, 300))
+    def _welcome_message(self, screen: pg.Surface):
+        screen.fill((2, 1, 36))
+        screen.blit(self.welc_msg, self.welc_msg_center_pos)
         pg.display.update()
 
     def run(self):

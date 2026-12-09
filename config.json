@@ -1,6 +1,6 @@
 {
     "highscore_filename": "highscores.json",
-    "lives": 1500,
+    "lives": 3,
     "pacgum": 110000,
     "points_per_pacgum": 10,
     "points_per_super_pacgum": 50,

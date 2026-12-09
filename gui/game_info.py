@@ -1,6 +1,11 @@
 from backend.parsing import Config, LevelConfig
-from typing import Tuple, Self, List
+from typing import Tuple, Self, List, Dict
+from pydantic import BaseModel
 
+
+class GameData(BaseModel):
+    game_data: Dict[str, int]
+    
 class GameInfo:
     def __init__(self, config: Config, screen_size: Tuple[int, int]) -> None:
         self.conf: Config = config
