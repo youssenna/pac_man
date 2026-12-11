@@ -193,16 +193,17 @@ class Instractions(ButtonAction):
 
     def _get_instractions_surface(self) -> Tuple[pg.Surface, Tuple[int, int]]:
         '''
-        it return the text surace of all instraction with there position       
+        it return the text surace of all instraction with there position
         '''
         surface = []
         for ins_text in self._instractions:
             ins = self._font2.render(ins_text, True, 'white')
-            ins_pos = ins.get_rect(center=self.screen.get_rect().center)[0], self._y_pos
+            ins_pos = ins.\
+                get_rect(center=self.screen.get_rect().center)[0], self._y_pos
             self._y_pos += self.padding
             surface.append((ins, ins_pos))
         return surface
-        
+
     def show_instractions(self, events: List[pg.Event]):
         self.screen.fill(self._screen_color)
         self.screen.blit(self.text1, (self.text1_rect[0], 50))
@@ -211,7 +212,8 @@ class Instractions(ButtonAction):
             if event.type == pg.KEYDOWN:
                 if event.key == pg.K_n:
                     if self._instraction_index < len(self._instractions):
-                        self.blit_instractions_index.append(self._instraction_index)
+                        self.blit_instractions_index.\
+                            append(self._instraction_index)
                         self._instraction_index += 1
                 if event.key == pg.K_m:
                     self.back_to_menu = True
@@ -220,17 +222,19 @@ class Instractions(ButtonAction):
             for i in self.blit_instractions_index:
                 surface, pos = self._instractions_surface[i]
                 self.screen.blit(surface, pos)
-            
 
     def run(self, events: List[pg.Event]):
         self.show_instractions(events)
-    
+
+
 class Exit(ButtonAction):
     def __init__(self, screen):
         super().__init__(screen)
-        self.text = self._font0.render('ARE YOU SURE YOU WANT TO EXIT (Y/N)', True, 'white')
-        self.text_rect = self.text.get_rect(center=self.screen.get_rect().center)
-        
+        self.text = self._font0.render('ARE YOU SURE YOU WANT TO EXIT (Y/N)',
+                                       True, 'white')
+        self.text_rect = self.text.\
+            get_rect(center=self.screen.get_rect().center)
+
     def exit_game(self, events: List[pg.Event]):
         self.screen.fill(self._screen_color)
         self.screen.blit(self.text, self.text_rect)
@@ -240,6 +244,6 @@ class Exit(ButtonAction):
                     exit(0)
                 if event.key == pg.K_n:
                     self.back_to_menu = True
-    
+
     def run(self, events: List[pg.Event]):
         self.exit_game(events)
