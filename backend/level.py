@@ -1,15 +1,9 @@
 from .characters import Player, Ghost, Blinky, Pinky, Inky, Clyde
 from .maze import Maze
 from .parsing import Config
-from .pacgums import (
-    place_pacgums,
-    place_super_pacgums,
-    get_reserved_cells,
-    check_pacgum,
-    eat_pacgum,
-    scare_ghosts,
-)
+from .pacgums import Pacgums
 from .timer import Timer
+from typing import Tuple, List
 
 
 class Level:
@@ -24,30 +18,37 @@ class Level:
         self.maze = Maze(self.level_config.width,
                          self.level_config.height,
                          self.level_config.seed)
+        self.player.x, self.player.y = self.find_player_start()
         width = self.level_config.width
         height = self.level_config.height
-        self.ghosts: list[Ghost] = [
+        self.ghosts: List[Ghost] = [
             Blinky(0, 0, direction="W"),
             Pinky(width - 1, 0, direction="E"),
             Inky(0, height - 1, direction="N"),
             Clyde(width - 1, height - 1, direction="S")
         ]
-        self.super_pacgums = place_super_pacgums(width, height)
-        reserved = get_reserved_cells(self.player, self.ghosts, width, height)
-        self.pacgums = place_pacgums(reserved, config, self.maze, self.player)
+        self.pacgums_manager = Pacgums()
+        self.super_pacgums = self.pacgums_manager.place_super_pacgums(
+            width, height)
+        reserved = self.pacgums_manager.get_reserved_cells(
+            self.player, self.ghosts, width, height)
+        self.pacgums = self.pacgums_manager.place_pacgums(
+            reserved, config, self.maze, self.player)
         self.timer = Timer(self.level_config.level_max_time)
         self.scared_timer = 7.0
         self.ghosts_scared = False
 
     def handle_pacgums(self) -> None:
         position = (self.player.x, self.player.y)
-        pacgum_type = check_pacgum(position, self.pacgums, self.super_pacgums)
+        pacgum_type = self.pacgums_manager.check_pacgum(
+            position, self.pacgums, self.super_pacgums)
         if pacgum_type == 0:
             return
-        eat_pacgum(self.player, position, pacgum_type,
-                   self.pacgums, self.super_pacgums, self.config)
+        self.pacgums_manager.eat_pacgum(self.player, position, pacgum_type,
+                                        self.pacgums, self.super_pacgums,
+                                        self.config)
         if pacgum_type == 2:
-            scare_ghosts(self.ghosts)
+            self.pacgums_manager.scare_ghosts(self.ghosts)
             self.ghosts_scared = True
             self.scared_timer = 7.0
 
@@ -65,6 +66,33 @@ class Level:
     def update(self, dt: float) -> None:
         self.timer.update(dt)
         self.update_scared_timer(dt)
+
+    def find_player_start(self) -> Tuple[int, int]:
+        width = self.level_config.width
+        height = self.level_config.height
+        center = (width // 2, height // 2)
+        reachable = self.maze.get_reachable_cells((0, 0))
+        if center in reachable:
+            return center
+
+        best = None
+        best_distance = float("inf")
+        for y in range(height):
+            for x in range(width):
+                if (x, y) in reachable:
+                    distance = abs(x - center[0]) + abs(y - center[1])
+                    if distance < best_distance:
+                        best = (x, y)
+                        best_distance = distance
+        if best is None:
+            raise ValueError("No reachable cell found in the maze")
+        return best
+
+    def reset_ghosts(self):
+        for ghost in self.ghosts:
+            ghost.reset()
+        self.ghosts_scared = False
+        self.scared_timer = 7.0
 
     @property
     def completed(self) -> bool:

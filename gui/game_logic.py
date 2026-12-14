@@ -254,14 +254,21 @@ class Game:
         direction = 'non'
         for event in events:
             if event.type == pg.KEYDOWN:
-                if event.key == pg.K_DOWN or event.type == pg.K_s:
+                if event.key == pg.K_DOWN or event.key == pg.K_s:
                     direction = 'S'
-                elif event.key == pg.K_UP or event.type == pg.K_w:
+                elif event.key == pg.K_UP or event.key == pg.K_w:
                     direction = 'N'
-                elif event.key == pg.K_RIGHT or event.type == pg.K_d:
+                elif event.key == pg.K_RIGHT or event.key == pg.K_d:
                     direction = 'E'
-                elif event.key == pg.K_LEFT or event.type == pg.K_a:
+                elif event.key == pg.K_LEFT or event.key == pg.K_a:
                     direction = 'W'
+                if event.key == pg.K_n and self._engine.state == 'playing':
+                    self._engine.next_level()
+                    self.create_new_maze = True
+                if event.key == pg.K_g and self._engine.state == 'playing':
+                    self._engine.cheat_get_life()
+                if event.key == pg.K_t and self._engine.state == 'playing':
+                    self._engine.cheat_time()
                 if event.key == pg.K_p:
                     if self._engine.state == 'paused':
                         self.display_maze_transparansy_screen = True

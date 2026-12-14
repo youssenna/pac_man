@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 import random
 import json
+import sys
 
 
 @dataclass
@@ -12,20 +13,23 @@ class LevelConfig:
 
 
 def default_levels() -> list[LevelConfig]:
-    return [LevelConfig() for _ in range(10)]
+    levels = []
+    for index in range(10):
+        seed = 42 if index == 0 else random.randint(1, 9999)
+        levels.append(LevelConfig(seed=seed))
+    return levels
 
 
 @dataclass
 class Config:
     highscore_filename: str = "highscores.json"
     lives: int = 3
-    pacgum: int = 300
+    pacgum: int = 42
     points_per_pacgum: int = 10
     points_per_super_pacgum: int = 50
     points_per_ghost: int = 200
     seed: int = 42
     levels: list[LevelConfig] = field(default_factory=default_levels)
-
 
 
 def read_config_file(path: str) -> str:
@@ -141,17 +145,20 @@ def build_config(data: dict) -> Config:
         levels=levels
     )
 
-import sys
+
 class LoadConfig:
     def load_config(self) -> Config:
-        path = sys.argv[1]
         try:
+            path = sys.argv[1]
             text = read_config_file(path)
         except FileNotFoundError:
             print("File not found.")
             return Config()
         except OSError:
             print("File access error.")
+            return Config()
+        except IndexError:
+            print("Warning: missing file name.")
             return Config()
 
         clean_text = remove_comments(text)

@@ -1,33 +1,31 @@
 from .characters import Player, Ghost
 from .parsing import Config
+from .level import Level
 
 
-def check_collision(
-        width: int,
-        height: int,
-        player: Player,
-        ghost: Ghost,
-        config: Config) -> None:
-    if player.x != ghost.x or player.y != ghost.y:
-        return
-    if ghost.state == "eaten":
-        return
-    if ghost.state == "scared":
-        player.score += config.points_per_ghost
-        ghost.state = "eaten"
-    else:
-        player.lives -= 1
-        player.respawn(width // 2, height // 2)
+class Collision:
+    def __init__(self, player: Player, config: Config) -> None:
+        self.player = player
+        self.config = config
 
-
-def check_ghosts_collision(
-        width: int,
-        height: int,
-        player: Player,
-        ghosts: list[Ghost],
-        config: Config) -> None:
-
-    for ghost in ghosts:
-        check_collision(width, height, player, ghost, config)
-        if player.lives <= 0:
+    def check_collision(self,
+                        ghost: Ghost,
+                        level: Level) -> None:
+        if self.player.x != ghost.x or self.player.y != ghost.y:
             return
+        if ghost.state == "eaten":
+            return
+        if ghost.state == "scared":
+            self.player.score += self.config.points_per_ghost
+            ghost.state = "eaten"
+        else:
+            self.player.lives -= 1
+            x, y = level.find_player_start()
+            self.player.respawn(x, y)
+
+    def check_ghosts_collision(self,
+                               level: Level) -> None:
+        for ghost in level.ghosts:
+            self.check_collision(ghost, level)
+            if self.player.lives <= 0:
+                return
