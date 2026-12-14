@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 
-def main():
+def main() -> None:
     config = LoadConfig().load_config()
     engine = GameEngine(config)
     gui = PacmanGui(engine, (1280, 650))
@@ -27,5 +27,5 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         print('KeyboardInterrupt: you close the program with ctr + c.')
-    except BaseException as e:
-        print(e.__class__.__name__ + f': {e}')
+    # except BaseException as e:
+    #     print(e.__class__.__name__ + f': {e}')

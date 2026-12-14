@@ -8,8 +8,8 @@
     "seed": 42,
     "levels": [
         { "width": 12, "height": 8, "seed": 33, "level_max_time": 90},
-        { "width": 25, "height": 17, "seed": 12, "level_max_time": 200},
-        { "width": 27, "height": 15, "seed": 330, "level_max_time": 250},
+        { "width": 25, "height": 17, "seed": 12, "level_max_time": 260},
+        { "width": 27, "height": 15, "seed": 330, "level_max_time": 350},
         { "width": 25, "height": 17, "seed": 12, "level_max_time": 180},
         { "width": 27, "height": 15, "seed": 330, "level_max_time": 230},
         { "width": 25, "height": 17, "seed": 12, "level_max_time": 150},

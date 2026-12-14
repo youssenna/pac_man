@@ -19,6 +19,17 @@ dependencies = [
 [tool.uv.sources]
 mazegenerator = { path = "mazegenerator-2.1.0-py3-none-any.whl" }
 
+[tool.mypy]
+python_version = "3.13"
+warn_return_any = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+disable_error_code = ["list-item"]
+follow_imports = "silent"
+exclude = '(^|/)(build|cache|\.venv)/'
+
 [dependency-groups]
 dev = [
     "pyinstaller>=6.22.3",

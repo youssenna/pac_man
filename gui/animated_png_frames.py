@@ -1,15 +1,18 @@
-from typing import Tuple
+from typing import List, Tuple, cast
 import glob
 
 import pygame as pg
 
 
 class DrawImgsFrames:
+    """Load, animate, position, and draw a sequence of PNG images."""
+
     def __init__(self, folder: str, screen: pg.Surface,
                  animation_speed: int, expected_image_size: Tuple[int, int],
                  backround: bool = True, start_pos: Tuple[int, int] = (0, 0),
                  end_pos: Tuple[int, int] = (0, 0), mov_speed: int = 50,
-                 button: bool = True):
+                 button: bool = True) -> None:
+        """Initialize frame animation and movement state."""
         self.screen = screen
         self.animation_speed = animation_speed
         self.mov_speed = mov_speed
@@ -26,11 +29,11 @@ class DrawImgsFrames:
             get_rect(topleft=(self.x, self.y))
 
         self.current_img: pg.Surface = self.frames[self.current_frame]
-        self.img_original_size = self.current_img.get_size()
         self.button: bool = button
         self.scale: float = 1.0
 
-    def _load_frames(self, folder_name: str):
+    def _load_frames(self, folder_name: str) -> List[pg.Surface]:
+        """Load and resize every PNG frame in a folder."""
         return [
             pg.transform.scale(pg.image.load(img).convert_alpha(),
                                (self.img_h, self.img_w))
@@ -42,18 +45,21 @@ class DrawImgsFrames:
             for img in sorted(glob.glob(folder_name + '/*.png'))
         ]
 
-    def _update_frame(self):
+    def _update_frame(self) -> None:
+        """Advance the animation when its frame delay has elapsed."""
         now = pg.time.get_ticks()
         if now - self.anim_last_update > self.animation_speed:
             self.current_frame = (self.current_frame + 1) % len(self.frames)
             self.anim_last_update = pg.time.get_ticks()
 
     def _frame_target_distance(self) -> Tuple[int, int]:
+        """Return the movement step toward the configured target."""
         target_x = 10 if self.x < self.target_x else -10
         target_y = 5 if self.y < self.target_y else -5
         return target_x, target_y
 
-    def _update_position(self):
+    def _update_position(self) -> None:
+        """Move the image toward its target at the configured interval."""
         now = pg.time.get_ticks()
         if now - self.pos_last_update > self.mov_speed:
             x_dist, y_dist = self._frame_target_distance()
@@ -63,7 +69,8 @@ class DrawImgsFrames:
                 self.y += y_dist
             self.pos_last_update = pg.time.get_ticks()
 
-    def update_and_draw_frame(self):
+    def update_and_draw_frame(self) -> None:
+        """Update animation and position, then draw the current frame."""
         self._update_frame()
         if self.button:
             self._update_position()
@@ -76,15 +83,14 @@ class DrawImgsFrames:
         self.screen.blit(self.current_img, (self.x, self.y))
         self.frame_rect = self.current_img.get_rect(topleft=(self.x, self.y))
 
-    def update_and_draw_frame_at_pos(self, x: int, y: int):
-        self._update_frame()
-        self.screen.blit(self.frames[self.current_frame], (x, y))
-
 
 class DrawCharachter:
+    """Load and draw directional character animations."""
+
     def __init__(self, folder: str, animation_speed: int, ghost: bool = False,
-                 frightended_folder: None | str = None,
-                 eays_folder: None | str = None):
+                 frightended_folder: str | None = None,
+                 eays_folder: str | None = None) -> None:
+        """Initialize player frames and optional ghost-state frames."""
         self.animation_speed = animation_speed
         self.up_frames = self._load_frames(folder + '/up')
         self.down_frames = self._load_frames(folder + '/down')
@@ -93,23 +99,27 @@ class DrawCharachter:
         if ghost:
 
             self.frightended_up_frames = self.\
-                _load_frames(frightended_folder + '/up')
+                _load_frames(cast(str, frightended_folder) + '/up')
 
             self.frightended_down_frames = self.\
-                _load_frames(frightended_folder + '/down')
+                _load_frames(cast(str, frightended_folder) + '/down')
 
             self.frightended_left_frames = self.\
-                _load_frames(frightended_folder + '/left')
+                _load_frames(cast(str, frightended_folder) + '/left')
 
             self.frightended_right_frames = self.\
-                _load_frames(frightended_folder + '/right')
+                _load_frames(cast(str, frightended_folder) + '/right')
 
             self.scared_ghost_current_frame = 0
 
-            self.eays_up_frames = self._load_frames(eays_folder + '/up')
-            self.eays_down_frames = self._load_frames(eays_folder + '/down')
-            self.eays_left_frames = self._load_frames(eays_folder + '/left')
-            self.eays_right_frames = self._load_frames(eays_folder + '/right')
+            self.eays_up_frames = self._load_frames(
+                cast(str, eays_folder) + '/up')
+            self.eays_down_frames = self._load_frames(
+                cast(str, eays_folder) + '/down')
+            self.eays_left_frames = self._load_frames(
+                cast(str, eays_folder) + '/left')
+            self.eays_right_frames = self._load_frames(
+                cast(str, eays_folder) + '/right')
             self.eays_current_frame = 0
 
         self.frames_len = 1
@@ -117,13 +127,15 @@ class DrawCharachter:
 
         self.anim_last_update = pg.time.get_ticks()
 
-    def _load_frames(self, folder_name: str):
+    def _load_frames(self, folder_name: str) -> List[pg.Surface]:
+        """Load all PNG frames from a character animation folder."""
         return [
             pg.image.load(img).convert_alpha()
             for img in sorted(glob.glob(folder_name + '/*.png'))
         ]
 
-    def _update_frame(self, ghost_State: None | str = None):
+    def _update_frame(self, ghost_State: str | None = None) -> None:
+        """Advance the frame index for the active character state."""
         now = pg.time.get_ticks()
         if now - self.anim_last_update > self.animation_speed:
             if ghost_State == 'scared':
@@ -138,10 +150,12 @@ class DrawCharachter:
             self.anim_last_update = pg.time.get_ticks()
 
     def update_and_draw_frame(self, screen: pg.Surface,
-                              expected_image_size: Tuple[int, int],
-                              position: Tuple[int, int],
-                              direction: str, padding: Tuple[int, int],
-                              ghost_State: None | str = None):
+                              expected_image_size: Tuple[float, float],
+                              position: Tuple[float, float],
+                              direction: str,
+                              padding: Tuple[float, float],
+                              ghost_State: str | None = None) -> None:
+        """Select, scale, and draw the frame for the given direction/state."""
         x, y = expected_image_size
         x_padd, y_padd = padding
         image_size = (x - x_padd * 2, y - y_padd * 2)
@@ -215,30 +229,34 @@ class DrawCharachter:
 
 
 class DrawObject:
-    '''this will draw object that's not have up, down,
-    left and right position'''
-    def __init__(self, folder: str, animation_speed: int):
+    """Animate and draw an object without directional variants."""
+
+    def __init__(self, folder: str, animation_speed: int) -> None:
+        """Load the object's frames and initialize its animation state."""
         self.animation_speed = animation_speed
         self.frames = self._load_frames(folder)
         self.current_frame = 0
         self.anim_last_update = pg.time.get_ticks()
 
-    def _load_frames(self, folder_name: str):
+    def _load_frames(self, folder_name: str) -> List[pg.Surface]:
+        """Load all PNG frames from the object animation folder."""
         return [
             pg.image.load(img).convert_alpha()
             for img in sorted(glob.glob(folder_name + '/*.png'))
         ]
 
-    def _update_frame(self):
+    def _update_frame(self) -> None:
+        """Advance the object animation when its frame delay has elapsed."""
         now = pg.time.get_ticks()
         if now - self.anim_last_update > self.animation_speed:
             self.current_frame = (self.current_frame + 1) % len(self.frames)
             self.anim_last_update = pg.time.get_ticks()
 
     def update_and_draw_frame(self, screen: pg.Surface,
-                              expected_image_size: Tuple[int, int],
-                              position: Tuple[int, int],
-                              padding: Tuple[int, int]):
+                              expected_image_size: Tuple[float, float],
+                              position: Tuple[float, float],
+                              padding: Tuple[float, float]) -> None:
+        """Scale and draw the current object frame at the given position."""
         x, y = expected_image_size
         x_padd, y_padd = padding
         image_size = (x - x_padd * 2, y - y_padd * 2)

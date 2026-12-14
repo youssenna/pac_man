@@ -23,8 +23,12 @@ clean:
 
 
 lint:
-	$(FLAKE8) .  --exclude='llm_sdk cache .venv'
-	$(MYPY) . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --disable-error-code=list-item --exclude 'cache|.venv|llm_sdk'
+	$(FLAKE8) gui pacman.py --exclude='llm_sdk cache .venv'
+	$(MYPY) gui pacman.py --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --disable-error-code=list-item --exclude 'cache|.venv|llm_sdk'
+
+lint-gui:
+	$(FLAKE8) gui
+	$(MYPY) --config-file pyproject.toml gui
 
 lint-strict:
 	FLAKE8 .

@@ -8,19 +8,24 @@ from backend import GameEngine, LoadConfig
 
 
 class GameMenu:
-    def __init__(self, screen: pg.Surface, tools: Dict[str, DrawImgsFrames],
-                 actions: Dict[str, ButtonAction]):
-        self._screen = screen
+    """Render the main menu and dispatch selected actions."""
+
+    def __init__(self, tools: Dict[str, DrawImgsFrames],
+                 actions: Dict[str, ButtonAction]) -> None:
+        """Store the screen, menu images, and available actions."""
         self._tools = tools
         self.actions = actions
         self.button_clicked: bool = False
         self._create_new_engine = False
 
-    def _render_background(self):
+    def _render_background(self) -> None:
+        """Draw the animated main-menu background."""
         self._tools['menu_background'].update_and_draw_frame()
 
     def _handel_mouse_event(self, events: List[pg.Event],
-                            img: DrawImgsFrames, action: ButtonAction):
+                            img: DrawImgsFrames,
+                            action: ButtonAction) -> None:
+        """Update a button's hover scale and record a click."""
         mouse_pos = pg.mouse.get_pos()
         img.scale = 1.3 if img.frame_rect.collidepoint(mouse_pos) else 1.0
 
@@ -31,7 +36,8 @@ class GameMenu:
                         self.action: ButtonAction = action
                         self.button_clicked = True
 
-    def _create_buttons(self, events: List[pg.Event]):
+    def _create_buttons(self, events: List[pg.Event]) -> None:
+        """Draw the menu buttons and handle their mouse events."""
         self._tools['start_game'].update_and_draw_frame()
         self._tools['instructions'].update_and_draw_frame()
         self._tools['high_scores'].update_and_draw_frame()
@@ -45,7 +51,8 @@ class GameMenu:
         self._handel_mouse_event(events, self._tools['exit'],
                                  self.actions['exit'])
 
-    def create_menu_screen(self, events: List[pg.Event], dt: float):
+    def create_menu_screen(self, events: List[pg.Event], dt: float) -> None:
+        """Draw the menu or update the action selected by the player."""
         if not self.button_clicked:
             self._render_background()
             self._create_buttons(events)
@@ -54,9 +61,7 @@ class GameMenu:
             if self._create_new_engine:
                 self.action.engine = GameEngine(config)
                 self._create_new_engine = False
-            # self.action.game_screens.player_name = ''
-            # self.action.game_screens.final_score = 0
-            self.action.run(events, dt, self._tools, self.action)
+            self.action.run(events, dt)
             if self.action.back_to_menu:
                 self.button_clicked = False
                 self.action.back_to_menu = False

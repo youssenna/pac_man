@@ -28,7 +28,7 @@ class Highscore:
             return []
 
         if not isinstance(data, list):
-            print("Error loading highscores: JSON data must be a list")
+            print("Error loading highzscores: JSON data must be a list")
             return []
 
         highscores: list[tuple[str, int]] = []
