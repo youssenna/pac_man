@@ -107,9 +107,9 @@ class ConfigLoader:
                 levels.append(ConfigLoader.parse_level(
                     raw_levels[index], index, default_seed))
             else:
-                levels.append(ConfigLoader.parse_level({}, index, default_seed))
+                levels.append(
+                    ConfigLoader.parse_level({}, index, default_seed))
             index += 1
-
         return levels
 
     @staticmethod
@@ -131,7 +131,8 @@ class ConfigLoader:
             data, "points_per_pacgum", 10, 1)
         points_per_super_pacgum = ConfigLoader.get_valid_int(
             data, "points_per_super_pacgum", 50, 1)
-        points_per_ghost = ConfigLoader.get_valid_int(data, "points_per_ghost", 200, 1)
+        points_per_ghost = ConfigLoader.get_valid_int(
+            data, "points_per_ghost", 200, 1)
         seed = ConfigLoader.get_valid_int(data, "seed", 42)
         raw_levels = data.get("levels", [])
         if not isinstance(raw_levels, list):
