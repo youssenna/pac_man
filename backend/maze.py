@@ -3,6 +3,8 @@ from collections import deque
 
 
 class Maze:
+    """Represent the game maze and its walls."""
+
     BITS = {
         "N": 1,
         "E": 2,
@@ -11,14 +13,17 @@ class Maze:
     }
 
     def __init__(self, width: int, height: int, seed: int) -> None:
+        """Generate a maze with the given dimensions and seed."""
         generator = MazeGenerator(size=(width, height), seed=seed)
         self.maze = generator.maze
 
     def can_move(self, x: int, y: int, direction: str) -> bool:
+        """Check whether movement is possible in the given direction."""
         return self.maze[y][x] & self.BITS[direction] == 0
 
     def get_reachable_cells(
             self, start: tuple[int, int]) -> set[tuple[int, int]]:
+        """Find all cells reachable from the starting position."""
         queue = deque([start])
         visited = {start}
         directions = {

@@ -3,13 +3,17 @@ from collections import deque
 
 
 class PathFinder:
+    """Find paths through the maze."""
+
     def __init__(self, maze: Maze):
+        """Initialize the pathfinder with a maze."""
         self.maze = maze
 
     def find_path(
             self,
             start: tuple[int, int] | None,
             target: tuple[int, int]) -> list[str]:
+        """Find the shortest path from the start to the target."""
         dq = deque([start])
         visited = {start}
         parent = {start: None}

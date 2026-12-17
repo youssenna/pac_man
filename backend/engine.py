@@ -6,7 +6,10 @@ from .collisions import Collision
 
 
 class GameEngine:
+    """Manage the main game logic and state."""
+
     def __init__(self, config: Config, level_index: int = 0):
+        """Initialize the game engine and first level."""
         self.config = config
         self.level_index = level_index
         self.level_config = config.levels[level_index]
@@ -25,6 +28,7 @@ class GameEngine:
         self.previous_position = (self.player.x, self.player.y)
 
     def handle_input(self, direction: str) -> None:
+        """Store the player's next movement direction."""
         if self.state != "playing":
             return
         if direction not in ("N", "E", "S", "W"):
@@ -32,6 +36,7 @@ class GameEngine:
         self.player.next_direction = direction
 
     def get_visual_position(self) -> tuple[float, float]:
+        """Calculate the player's interpolated position for rendering."""
         progress = min(self.move_elapsed / self.move_interval, 1.0)
         previous_x, previous_y = self.previous_position
         current_x, current_y = self.player.x, self.player.y
@@ -40,6 +45,7 @@ class GameEngine:
         return visual_x, visual_y
 
     def ghost_interval(self, ghost) -> float:
+        """Return the movement interval based on the ghost's state."""
         if ghost.state == "eaten":
             return 0.08
         elif ghost.state == "scared":
@@ -47,12 +53,14 @@ class GameEngine:
         return 0.5
 
     def get_ghost_visual_position(self, ghost: Ghost) -> tuple[float, float]:
+        """Calculate a ghost's interpolated position for rendering."""
         progress = min(ghost.move_elapsed / self.ghost_interval(ghost), 1.0)
         visual_x = ghost.previous_x + (ghost.x - ghost.previous_x) * progress
         visual_y = ghost.previous_y + (ghost.y - ghost.previous_y) * progress
         return visual_x, visual_y
 
     def check_collisions(self) -> None:
+        """Check collisions and update the game state if necessary."""
         lives_before = self.player.lives
         self.collision.check_ghosts_collision(self.level)
         if self.player.lives < lives_before:
@@ -62,6 +70,7 @@ class GameEngine:
             self.state = "game_over"
 
     def update(self, dt: float) -> None:
+        """Update the game logic using the elapsed time."""
         if self.state != "playing":
             return
         dt = min(dt, 0.05)
@@ -93,10 +102,12 @@ class GameEngine:
             return
 
     def reset_player_position(self) -> None:
+        """Place the player at the level's starting position."""
         x, y = self.level.find_player_start()
         self.player.respawn(x, y)
 
     def step_ghosts(self, ghost: Ghost) -> None:
+        """Move a ghost one step and update its state."""
         ghost.previous_x = ghost.x
         ghost.previous_y = ghost.y
         direction = self.ghost_ai.decide_ghost_move(ghost, self.player)
@@ -110,6 +121,7 @@ class GameEngine:
             ghost.state = "chasing"
 
     def move_ghosts(self, dt: float) -> None:
+        """Update the movement of all ghosts."""
         for ghost in self.level.ghosts:
             ghost.move_elapsed += dt
             while ghost.move_elapsed >= self.ghost_interval(ghost):
@@ -118,6 +130,7 @@ class GameEngine:
                 self.check_collisions()
 
     def next_level(self) -> None:
+        """Load the next level."""
         if self.state not in ("level_complete", "playing"):
             return
         next_index = self.level_index + 1
@@ -137,12 +150,14 @@ class GameEngine:
         self.state = "playing"
 
     def toggle_pause(self) -> None:
+        """Pause or resume the game."""
         if self.state == "playing":
             self.state = "paused"
         elif self.state == "paused":
             self.state = "playing"
 
     def cheat_next_level(self) -> None:
+        """Skip to the next level."""
         if self.state != "playing":
             return
         next_index = self.level_index + 1
@@ -165,7 +180,9 @@ class GameEngine:
         self.state = "playing"
 
     def cheat_get_life(self):
+        """Give the player an extra life."""
         self.player.lives += 1
 
     def cheat_time(self):
+        """Add 30 seconds to the level timer."""
         self.level.timer.passed -= 30

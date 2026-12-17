@@ -7,11 +7,14 @@ from typing import Tuple, List
 
 
 class Level:
+    """Manage the maze, ghosts, pacgums, and timer for a level."""
+
     def __init__(
             self,
             config: Config,
             level_index: int,
             player: Player) -> None:
+        """Initialize a level and its game objects."""
         self.config = config
         self.level_config = config.levels[level_index]
         self.player = player
@@ -39,6 +42,7 @@ class Level:
         self.ghosts_scared = False
 
     def handle_pacgums(self) -> None:
+        """Handle pacgums collected by the player."""
         position = (self.player.x, self.player.y)
         pacgum_type = self.pacgums_manager.check_pacgum(
             position, self.pacgums, self.super_pacgums)
@@ -53,6 +57,7 @@ class Level:
             self.scared_timer = 7.0
 
     def update_scared_timer(self, dt: float) -> None:
+        """Update the timer for the ghosts' scared state."""
         if not self.ghosts_scared:
             return
         self.scared_timer -= dt
@@ -64,10 +69,12 @@ class Level:
                     ghost.state = "chasing"
 
     def update(self, dt: float) -> None:
+        """Update the level timers."""
         self.timer.update(dt)
         self.update_scared_timer(dt)
 
     def find_player_start(self) -> Tuple[int, int]:
+        """Find a reachable starting position for the player."""
         width = self.level_config.width
         height = self.level_config.height
         center = (width // 2, height // 2)
@@ -89,6 +96,7 @@ class Level:
         return best
 
     def reset_ghosts(self):
+        """Reset all ghosts to their starting positions."""
         for ghost in self.ghosts:
             ghost.reset()
         self.ghosts_scared = False
@@ -96,8 +104,10 @@ class Level:
 
     @property
     def completed(self) -> bool:
+        """Check whether all pacgums have been collected."""
         return not self.pacgums and not self.super_pacgums
 
     @property
     def time_expired(self) -> bool:
+        """Check whether the level timer has expired."""
         return self.timer.finished

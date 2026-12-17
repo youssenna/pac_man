@@ -5,8 +5,11 @@ import random
 
 
 class Pacgums:
+    """Manage pacgums placement and collection."""
+
     def place_super_pacgums(self,
                             width: int, height: int) -> set[tuple[int, int]]:
+        """Place super pacgums in the four corners of the maze."""
         return {
             (0, 0),
             (0, height - 1),
@@ -20,6 +23,7 @@ class Pacgums:
                            width: int,
                            height: int,
                            ) -> set[tuple[int, int]]:
+        """Get cells reserved for the player, ghosts, and super pacgums."""
         reserved = {(player.x, player.y)}
         reserved.update((ghost.x, ghost.y) for ghost in ghosts)
         reserved.update(self.place_super_pacgums(width, height))
@@ -31,6 +35,7 @@ class Pacgums:
                       maze: Maze,
                       player: Player,
                       ) -> set[tuple[int, int]]:
+        """Place normal pacgums in available reachable cells."""
         reachable = maze.get_reachable_cells((player.x, player.y))
         available = reachable - reserved
         count = min(config.pacgum, len(available))
@@ -40,6 +45,7 @@ class Pacgums:
                      position: tuple[int, int],
                      pacgums: set[tuple[int, int]],
                      super_pacgums: set[tuple[int, int]]) -> int:
+        """Check whether a cell contains a pacgum."""
         if position in super_pacgums:
             return 2
         elif position in pacgums:
@@ -54,6 +60,7 @@ class Pacgums:
                    pacgums: set[tuple[int, int]],
                    super_pacgums: set[tuple[int, int]],
                    config: Config) -> None:
+        """Collect a pacgum and update the player's score."""
         if pacgums_type == 2:
             player.score += config.points_per_super_pacgum
             super_pacgums.remove(position)
@@ -64,6 +71,7 @@ class Pacgums:
             return
 
     def scare_ghosts(self, ghosts: list[Ghost]) -> None:
+        """Change all ghosts that are not eaten to the scared state."""
         for ghost in ghosts:
             if ghost.state != "eaten":
                 ghost.state = "scared"
