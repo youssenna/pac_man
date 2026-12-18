@@ -60,6 +60,7 @@ class Game:
         self.pacgums = pacgums
         self.super_pacgums = super_pacgums
 
+        self._font0 = pg.font.SysFont(None, 50)
         self._font1 = pg.font.SysFont(None, 30)
         self._font2 = pg.font.SysFont(None, 100)
         self._font3 = pg.font.SysFont(None, 150)
@@ -256,11 +257,11 @@ class Game:
             if event.type == pg.KEYDOWN:
                 if event.key == pg.K_DOWN or event.key == pg.K_s:
                     direction = 'S'
-                elif event.key == pg.K_UP or event.key == pg.K_w:
+                if event.key == pg.K_UP or event.key == pg.K_w:
                     direction = 'N'
-                elif event.key == pg.K_RIGHT or event.key == pg.K_d:
+                if event.key == pg.K_RIGHT or event.key == pg.K_d:
                     direction = 'E'
-                elif event.key == pg.K_LEFT or event.key == pg.K_a:
+                if event.key == pg.K_LEFT or event.key == pg.K_a:
                     direction = 'W'
                 if event.key == pg.K_n and self._engine.state == 'playing':
                     self._engine.next_level()
@@ -270,26 +271,28 @@ class Game:
                 if event.key == pg.K_t and self._engine.state == 'playing':
                     self._engine.cheat_time()
                 if event.key == pg.K_p:
-                    if self._engine.state == 'paused':
+                    if self._engine.state == 'playing':
                         self.display_maze_transparansy_screen = True
                         self.pause_message = 'RESUME'
                     else:
                         self.display_maze_transparansy_screen = False
                         self.pause_message = 'PAUSE'
                     self._engine.toggle_pause()
-
         return direction
 
-    def pause_menu(self, events: List[pg.Event]) -> None:
+    def pause_and_cheat_mode_menu(self, events: List[pg.Event]) -> None:
         """Draw pause and menu controls and process their input."""
         botton_color = (201, 0, 154)
         botton_border_color = (170, 83, 0)
-        pause_rect = pg.Rect(40, 230, self.menu_screen_w * 70 / 100, 100)
-        menu_rect = pg.Rect(40, 370, (self.menu_screen_w * 70) / 100, 100)
-        pg.draw.rect(self.menu_screen, botton_color, pause_rect, 0, 40)
-        pg.draw.rect(self.menu_screen, botton_border_color, pause_rect, 5, 40)
-        pg.draw.rect(self.menu_screen, botton_color, menu_rect, 0, 40)
-        pg.draw.rect(self.menu_screen, botton_border_color, menu_rect, 5, 40)
+        pause_rect = pg.Rect(20, 230, self.menu_screen_w * 40 / 100, 50)
+        menu_rect = pg.Rect(self.menu_screen_w * 53 / 100, 230,
+                            (self.menu_screen_w * 40) / 100, 50)
+        botton_background_rect = pg.Rect(15, 210, self.menu_screen_w * 90 / 100, 290)
+        pg.draw.rect(self.menu_screen, self.maze_background_color, botton_background_rect, 0, 20)
+        pg.draw.rect(self.menu_screen, botton_color, pause_rect, 0, 10)
+        pg.draw.rect(self.menu_screen, botton_border_color, pause_rect, 5, 10)
+        pg.draw.rect(self.menu_screen, botton_color, menu_rect, 0, 10)
+        pg.draw.rect(self.menu_screen, botton_border_color, menu_rect, 5, 10)
         if self._engine.state == 'playing' or self._engine.state == 'paused':
             for event in events:
                 if event.type == pg.MOUSEBUTTONDOWN:
@@ -318,9 +321,22 @@ class Game:
         menu_text = self._font1.render('MENU', True, 'red')
         pause_text_rect = pause_text.get_rect(center=pause_rect.center)
         menu_text_rect = menu_text.get_rect(center=menu_rect.center)
+        cheat = self._font0.render("Cheat mode", True, botton_color)
+        next_levle = self._font1.render("N: Skip Level", True, "white")
+        extra_time = self._font1.render("T: Extra Time", True, "white")
+        extra_life = self._font1.render("G: Extra Life", True, "white")
+        pause = self._font1.render("P: Pause / Resume", True, "white")
+        back = self._font1.render("M: Back to MENU", True, "white")
+
 
         self.menu_screen.blit(pause_text, pause_text_rect)
         self.menu_screen.blit(menu_text, menu_text_rect)
+        self.menu_screen.blit(pause, (40, 300))
+        self.menu_screen.blit(back, (40, 330))
+        self.menu_screen.blit(cheat, (20, 360))
+        self.menu_screen.blit(next_levle, (40, 410))
+        self.menu_screen.blit(extra_time, (40, 440))
+        self.menu_screen.blit(extra_life, (40, 470))
 
     def game_HUD(self, events: List[pg.Event]) -> None:
         """Draw the score, lives, level, timer, and pause controls."""
@@ -338,13 +354,12 @@ class Game:
             f'Current level: {level}', True, 'white')
         time_text = self._font1.render(
             f'Remaining time: {int(time)}', True, 'white')
-
         self.menu_screen.blit(score_text, (40, 50))
         self.menu_screen.blit(lives_text, (40, 90))
         self.menu_screen.blit(level_text, (40, 130))
         self.menu_screen.blit(time_text, (40, 170))
 
-        self.pause_menu(events)
+        self.pause_and_cheat_mode_menu(events)
 
     def show_vectory_screen(self, events: List[pg.Event],
                             vectory: bool = False) -> None:
@@ -373,7 +388,7 @@ class Game:
         self._screen.blit(lose_mess, (lose_rect[0], 100))
         self._screen.blit(final_score, (score_rect[0], 200))
         self._screen.blit(name_mess, (mess_name_rect[0], 300))
-        self._screen.blit(game_overt_message, (game_over_rect[0], 550))
+        self._screen.blit(game_overt_message, (game_over_rect[0], 500))
         for event in events:
             if event.type == pg.KEYDOWN:
                 if event.key == pg.K_BACKSPACE:

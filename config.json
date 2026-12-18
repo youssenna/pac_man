@@ -1,21 +1,21 @@
 {
     "highscore_filename": "highscores.json",
-    "lives": 10000,
-    "pacgum": 110000,
+    "lives": 3,
+    "pacgum": 200000,
     "points_per_pacgum": 10,
     "points_per_super_pacgum": 50,
     "points_per_ghost": 200,
     "seed": 42,
     "levels": [
-        { "width": 12, "height": 8, "seed": 33, "level_max_time": 90},
-        { "width": 25, "height": 17, "seed": 12, "level_max_time": 260},
-        { "width": 27, "height": 15, "seed": 330, "level_max_time": 350},
-        { "width": 25, "height": 17, "seed": 12, "level_max_time": 180},
-        { "width": 27, "height": 15, "seed": 330, "level_max_time": 230},
-        { "width": 25, "height": 17, "seed": 12, "level_max_time": 150},
-        { "width": 27, "height": 15, "seed": 330, "level_max_time": 200},
-        { "width": 25, "height": 17, "seed": 12, "level_max_time": 130},
-        { "width": 27, "height": 15, "seed": 330, "level_max_time": 150},
-        { "width": 45, "height": 31, "seed": 0, "level_max_time": 300}
+        { "width": 15, "height": 15, "seed": 33, "level_max_time": 90},
+        { "width": 17, "height": 15, "seed": 12, "level_max_time": 100},
+        { "width": 19, "height": 15, "seed": 330, "level_max_time": 100},
+        { "width": 20, "height": 16, "seed": 12, "level_max_time": 120},
+        { "width": 22, "height": 15, "seed": 330, "level_max_time": 130},
+        { "width": 23, "height": 17, "seed": 12, "level_max_time": 150},
+        { "width": 25, "height": 15, "seed": 330, "level_max_time": 180},
+        { "width": 25, "height": 17, "seed": 12, "level_max_time": 200},
+        { "width": 27, "height": 15, "seed": 330, "level_max_time": 220},
+        { "width": 35, "height": 20, "seed": 0, "level_max_time": 250}
     ]
 }
