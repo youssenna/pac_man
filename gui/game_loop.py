@@ -105,8 +105,10 @@ class PacmanGui:
         clock = pg.Clock()
         menu = GameMenu(tools.imgs_tools, tools.actions)
 
-        exit_message = self._font2.render("Press esc to Exit or close the game", True, "gray")
-        screen_rect = exit_message.get_rect(center=self._screen.get_rect().center)
+        exit_message = self._font2.render(
+            "Press esc to Exit or close the game", True, "gray")
+        screen_rect = exit_message.get_rect(
+            center=self._screen.get_rect().center)
 
         run_game = True
         while run_game:
@@ -119,7 +121,8 @@ class PacmanGui:
                     if event.key == pg.K_ESCAPE:
                         run_game = False
             menu.create_menu_screen(events, dt)
-            self._screen.blit(exit_message, (screen_rect[0], self._screen_h - 50))
+            self._screen.blit(exit_message, (screen_rect[0],
+                                             self._screen_h - 50))
 
             pg.display.update()
         pg.quit()

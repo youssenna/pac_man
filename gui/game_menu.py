@@ -59,7 +59,7 @@ class GameMenu:
         elif isinstance(self.action, StartGame):
             config = LoadConfig().load_config()
             if self._create_new_engine:
-                self.action.engine = GameEngine(config)
+                self.action.set_engine(GameEngine(config))
                 self._create_new_engine = False
             self.action.run(events, dt)
             if self.action.back_to_menu:
@@ -67,9 +67,10 @@ class GameMenu:
                 self.action.back_to_menu = False
                 self.action.game_screens.back_to_menu = False
                 self._create_new_engine = True
-            if (self.action.engine.state == 'vectory'
-               or self.action.engine.state == 'game_over'):
-                self._create_new_engine = True
+            # if (self.action.engine.state == 'victory'
+            #    or self.action.engine.state == 'game_over'):
+            #     # self.action.back_to_menu = True
+            #     self._create_new_engine = True
         else:
             self.action.run(events)
             if self.action.back_to_menu:

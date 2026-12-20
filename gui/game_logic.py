@@ -287,8 +287,11 @@ class Game:
         pause_rect = pg.Rect(20, 230, self.menu_screen_w * 40 / 100, 50)
         menu_rect = pg.Rect(self.menu_screen_w * 53 / 100, 230,
                             (self.menu_screen_w * 40) / 100, 50)
-        botton_background_rect = pg.Rect(15, 210, self.menu_screen_w * 90 / 100, 290)
-        pg.draw.rect(self.menu_screen, self.maze_background_color, botton_background_rect, 0, 20)
+        botton_background_rect = pg.Rect(15, 210,
+                                         self.menu_screen_w * 90 / 100,
+                                         290)
+        pg.draw.rect(self.menu_screen, self.maze_background_color,
+                     botton_background_rect, 0, 20)
         pg.draw.rect(self.menu_screen, botton_color, pause_rect, 0, 10)
         pg.draw.rect(self.menu_screen, botton_border_color, pause_rect, 5, 10)
         pg.draw.rect(self.menu_screen, botton_color, menu_rect, 0, 10)
@@ -327,7 +330,6 @@ class Game:
         extra_life = self._font1.render("G: Extra Life", True, "white")
         pause = self._font1.render("P: Pause / Resume", True, "white")
         back = self._font1.render("M: Back to MENU", True, "white")
-
 
         self.menu_screen.blit(pause_text, pause_text_rect)
         self.menu_screen.blit(menu_text, menu_text_rect)

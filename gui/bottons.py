@@ -60,6 +60,17 @@ class StartGame(ButtonAction):
                                  self.super_pacgums)
         self.back_to_menu = False
 
+    def set_engine(self, engine: GameEngine) -> None:
+        """Start a fresh game screen with the supplied engine."""
+        self.engine = engine
+        from .game_logic import Game
+        self.game_screens = Game(self.screen,
+                                 self.engine,
+                                 self.player,
+                                 self.ghosts,
+                                 self.pacgums,
+                                 self.super_pacgums)
+
     def _load_ghosts(self) -> List[DrawCharachter]:
         """Load the four ghost character animations."""
         # ghosts assets path
@@ -96,7 +107,6 @@ class StartGame(ButtonAction):
         self.game_screens.blit_screens(self.screen, dt, events)
         if self.game_screens.back_to_menu:
             self.back_to_menu = True
-            self.game_screens._engine = self.engine
 
 
 class Heighscores(ButtonAction):
@@ -276,7 +286,7 @@ class Exit(ButtonAction):
         for event in events:
             if event.type == pg.KEYDOWN:
                 if event.key == pg.K_y:
-                    exit(0)
+                    sys.exit(0)
                 if event.key == pg.K_n:
                     self.back_to_menu = True
 

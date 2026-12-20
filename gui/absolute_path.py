@@ -7,7 +7,7 @@ class PathFinder:
         self._relative_path = relative_path
 
     def absolute(self) -> str:
-        base_path = getattr(sys, "__MEIPASS", None)
+        base_path = getattr(sys, "_MEIPASS", None)
         if not base_path:
             base_path = os.path.dirname(
                 os.path.dirname(os.path.abspath(__file__)))

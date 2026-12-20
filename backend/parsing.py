@@ -38,9 +38,12 @@ class ConfigLoader:
         lines = text.splitlines()
         clean_lines = []
         for line in lines:
-            index = line.find("#")
-            if index != -1:
-                line = line[:index]
+            index1 = line.find("#")
+            index2 = line.find("//")
+            if index1 != -1:
+                line = line[:index1]
+            if index2 != -1:
+                line = line[:index2]
             clean_lines.append(line)
         return "\n".join(clean_lines)
 
@@ -156,7 +159,7 @@ class Config:
     """Store the main game configuration."""
     highscore_filename: str = "highscores.json"
     lives: int = 3
-    pacgum: int = 42
+    pacgum: int = 42000000
     points_per_pacgum: int = 10
     points_per_super_pacgum: int = 50
     points_per_ghost: int = 200

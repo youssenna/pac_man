@@ -1,4 +1,4 @@
-from mazegenerator.mazegenerator import MazeGenerator
+from mazegenerator import MazeGenerator
 from collections import deque
 
 
