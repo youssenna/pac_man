@@ -88,6 +88,10 @@ class StartGame(ButtonAction):
                 frightended_folder=frightened,
                 eays_folder=ghost_eyes),
             DrawCharachter(
+                pink, 100, ghost=True,
+                frightended_folder=frightened,
+                eays_folder=ghost_eyes),
+            DrawCharachter(
                 green, 100, ghost=True,
                 frightended_folder=frightened,
                 eays_folder=ghost_eyes),
@@ -95,10 +99,6 @@ class StartGame(ButtonAction):
                 orange, 100, ghost=True,
                 frightended_folder=frightened,
                 eays_folder=ghost_eyes),
-            DrawCharachter(
-                pink, 100, ghost=True,
-                frightended_folder=frightened,
-                eays_folder=ghost_eyes)
         ]
 
     def run(self, events: List[pg.Event], dt: float = 0.0) -> None:
