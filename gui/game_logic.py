@@ -10,13 +10,13 @@ import json
 from pathlib import Path
 import os
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, NonNegativeInt
 
 
 class GameData(BaseModel):
     """Validate the saved high-score mapping."""
 
-    highschores: Dict[str, int]
+    highschores: Dict[str, NonNegativeInt]
 
 
 class Game:
