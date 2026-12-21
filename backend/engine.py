@@ -8,7 +8,7 @@ from .collisions import Collision
 class GameEngine:
     """Manage the main game logic and state."""
 
-    def __init__(self, config: Config, level_index: int = 0):
+    def __init__(self, config: Config, level_index: int = 0) -> None:
         """Initialize the game engine and first level."""
         self.config = config
         self.level_index = level_index
@@ -44,7 +44,7 @@ class GameEngine:
         visual_y = previous_y + (current_y - previous_y) * progress
         return visual_x, visual_y
 
-    def ghost_interval(self, ghost) -> float:
+    def ghost_interval(self, ghost: Ghost) -> float:
         """Return the movement interval based on the ghost's state."""
         if ghost.state == "eaten":
             return 0.08
@@ -179,10 +179,10 @@ class GameEngine:
         self.previous_position = (self.player.x, self.player.y)
         self.state = "playing"
 
-    def cheat_get_life(self):
+    def cheat_get_life(self) -> None:
         """Give the player an extra life."""
         self.player.lives += 1
 
-    def cheat_time(self):
+    def cheat_time(self) -> None:
         """Add 30 seconds to the level timer."""
         self.level.timer.passed -= 30

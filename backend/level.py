@@ -95,7 +95,7 @@ class Level:
             raise ValueError("No reachable cell found in the maze")
         return best
 
-    def reset_ghosts(self):
+    def reset_ghosts(self) -> None:
         """Reset all ghosts to their starting positions."""
         for ghost in self.ghosts:
             ghost.reset()

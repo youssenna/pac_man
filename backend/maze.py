@@ -12,10 +12,10 @@ class Maze:
         "W": 8,
     }
 
-    def __init__(self, width: int, height: int, seed: int) -> None:
+    def __init__(self, width: int, height: int, seed: int | None) -> None:
         """Generate a maze with the given dimensions and seed."""
         generator = MazeGenerator(size=(width, height), seed=seed)
-        self.maze = generator.maze
+        self.maze: list[list[int]] = generator.maze
 
     def can_move(self, x: int, y: int, direction: str) -> bool:
         """Check whether movement is possible in the given direction."""

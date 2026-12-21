@@ -7,16 +7,16 @@ import random
 class GhostAI:
     """Control ghost movement and behavior."""
 
-    def __init__(self, maze: Maze, width: int, height: int):
+    def __init__(self, maze: Maze, width: int, height: int) -> None:
         """Initialize the ghost AI and pathfinder."""
         self.maze = maze
         self.width = width
         self.height = height
         self.path_finder = PathFinder(maze)
 
-    def decide_blinky_move(self, blinky: Blinky, player: Player) -> str:
+    def decide_blinky_move(self, ghost: Ghost, player: Player) -> str:
         """Move Blinky towards the player."""
-        start = (blinky.x, blinky.y)
+        start = (ghost.x, ghost.y)
         target = (player.x, player.y)
         path = self.path_finder.find_path(start, target)
         if not path:
@@ -113,7 +113,7 @@ class GhostAI:
             return self.decide_blinky_move(clyde, player)
         return path[0]
 
-    def decide_scare_move(self, ghost: Ghost, player: Player):
+    def decide_scare_move(self, ghost: Ghost, player: Player) -> str:
         """Move a scared ghost away from the player."""
         directions = ["N", "E", "S", "W"]
         available_moves = [
