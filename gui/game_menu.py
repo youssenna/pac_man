@@ -67,10 +67,6 @@ class GameMenu:
                 self.action.back_to_menu = False
                 self.action.game_screens.back_to_menu = False
                 self._create_new_engine = True
-            # if (self.action.engine.state == 'victory'
-            #    or self.action.engine.state == 'game_over'):
-            #     # self.action.back_to_menu = True
-            #     self._create_new_engine = True
         else:
             self.action.run(events)
             if self.action.back_to_menu:

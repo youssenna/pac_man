@@ -73,7 +73,6 @@ class StartGame(ButtonAction):
 
     def _load_ghosts(self) -> List[DrawCharachter]:
         """Load the four ghost character animations."""
-        # ghosts assets path
         red = PathFinder('assets/pacman_sprites/ghosts/red').absolute()
         green = PathFinder('assets/pacman_sprites/ghosts/green').absolute()
         orange = PathFinder('assets/pacman_sprites/ghosts/orange').absolute()

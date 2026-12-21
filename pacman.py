@@ -27,5 +27,3 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         print('KeyboardInterrupt: you close the program with ctr + c.')
-    # except BaseException as e:
-    #     print(e.__class__.__name__ + f': {e}')
