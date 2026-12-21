@@ -1,5 +1,5 @@
 {
-    "highscore_filename": "scores.json",
+    "highscore_filename": "/scores/hightscores.json",
     "lives": 5,
     "pacgum": 200000,
     "points_per_pacgum": 10,
