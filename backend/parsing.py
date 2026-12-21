@@ -127,7 +127,7 @@ class ConfigLoader:
     @staticmethod
     def create_highscore_directory(filename: str) -> str:
         """Create the highscore directory or use the default path."""
-        directory = Path(filename).parent 
+        directory = Path(filename).parent
         try:
             directory.mkdir(parents=True, exist_ok=True)
             return filename
@@ -140,7 +140,8 @@ class ConfigLoader:
         """Build the game configuration from the provided data."""
         highscore_file = ConfigLoader.get_valid_str(
             data, "highscore_filename", "highscores.json")
-        highscore_file = ConfigLoader.create_highscore_directory(highscore_file)
+        highscore_file = ConfigLoader.create_highscore_directory(
+            highscore_file)
         lives_value = ConfigLoader.get_valid_int(data, "lives", 3, 1)
         pacgum_value = ConfigLoader.get_valid_int(data, "pacgum", 42, 1)
         points_per_pacgum = ConfigLoader.get_valid_int(
