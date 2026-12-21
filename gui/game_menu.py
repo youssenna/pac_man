@@ -57,8 +57,8 @@ class GameMenu:
             self._render_background()
             self._create_buttons(events)
         elif isinstance(self.action, StartGame):
-            config = LoadConfig().load_config()
             if self._create_new_engine:
+                config = LoadConfig().load_config()
                 self.action.set_engine(GameEngine(config))
                 self._create_new_engine = False
             self.action.run(events, dt)
