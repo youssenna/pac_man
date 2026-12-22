@@ -68,7 +68,7 @@ uv run python -m pdb pacman.py config.json
  
 ### Play the Linux release
  
-Extract the ZIP from [this link](https://youssenna.itch.io/pac-man) into a folder you can write to. Keep `pacman` and `_internal/` together. Open a terminal beside the executable and run:
+Extract the ZIP from [this link](https://youssenna.itch.io/pac-man) into a folder you can write to. Keep `pacman` and `_internal/` together. you can simply double click to the `pacman` file or you can open a terminal beside the executable and run:
  
 ```bash
 ./pacman
@@ -78,8 +78,7 @@ If you see "Permission denied", run `chmod +x pacman` and try again. To use your
  
 ```bash
 ./pacman path/to/config.json
-```
- 
+``` 
 <a id="section-controls"></a>
  
 ## 🎮 Controls

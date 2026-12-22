@@ -1,8 +1,0 @@
-[flake8]
-max-line-length = 79
-exclude =
-    .git,
-    .venv,
-    build,
-    cache,
-    __pycache__
